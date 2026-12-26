@@ -12,6 +12,10 @@ on:
     - cron: "0 7 * * *"
   workflow_dispatch:
     inputs:
+      notify:
+        description: "Send notifications to external repositories when a valid PAT is available"
+        type: boolean
+        default: false
       debug:
         description: "Enable debug logging"
         type: boolean
@@ -31,7 +35,6 @@ on:
 
 permissions:
   contents: write
-  issues: write
 
 jobs:
   scan:
@@ -93,26 +96,12 @@ jobs:
         if: github.event_name != 'schedule' || steps.schedule_gate.outputs.should_run == 'true'
         run: uv sync --locked --python 3.13
 
-      - name: Validate one-off request inputs
-        if: github.event_name == 'workflow_dispatch' && inputs.target_repo != ''
-        run: |
-          case "${{ inputs.target_repo }}" in
-            */*) ;;
-            *)
-              echo "target_repo must be in owner/repo form"
-              exit 1
-              ;;
-          esac
-          if [ "${{ inputs.request_depth }}" = "lifetime-request" ]; then
-            echo "Lifetime request recorded for ${{ inputs.target_repo }}."
-            echo "Executing lifetime targeted scan for ${{ inputs.target_repo }}."
-            echo "This path is for one-off requests only and is not used by the daily scheduled scan."
-          fi
-
       - name: Run scan
         if: github.event_name != 'schedule' || steps.schedule_gate.outputs.should_run == 'true'
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          PHANTOMSTARS_ACTIONS_TOKEN: ${{ github.token }}
+          PHANTOMSTARS_NOTIFY: ${{ github.event_name == 'schedule' || inputs.notify }}
           PHANTOMSTARS_TARGET_REPO: ${{ inputs.target_repo }}
           PHANTOMSTARS_REQUEST_DEPTH: ${{ inputs.request_depth }}
         run: .venv/bin/python -m phantomstars.main

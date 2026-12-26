@@ -42,7 +42,7 @@ from phantomstars.config import (
     REPO_DISCOVERY_DAYS,
 )
 from phantomstars.exceptions import LifetimeScanLimitError, RateLimitError, TrendingParseError
-from phantomstars.models import EngagementEvent, EventKind, UserProfile
+from phantomstars.models import EngagementEvent, EngagementSample, EventKind, UserProfile
 
 _log = logging.getLogger(__name__)
 
@@ -149,6 +149,10 @@ class GitHubClient:
     # Trending scrape
     # ------------------------------------------------------------------
 
+    def verify_access(self) -> None:
+        """Check authentication before discovery or any writes."""
+        self._rest_get(f"{GITHUB_API_BASE}/rate_limit")
+
     def get_trending_repos(self) -> list[str]:
         """Return list of 'owner/repo' strings from today's trending page."""
         resp = self._session.get(GITHUB_TRENDING_URL, timeout=20)
@@ -214,37 +218,34 @@ class GitHubClient:
     # Engagement events
     # ------------------------------------------------------------------
 
-    def get_recent_engagement(self, repo_full_name: str) -> list[EngagementEvent]:
+    def get_recent_engagement(self, repo_full_name: str) -> EngagementSample:
         """Return star and fork events from the last LOOKBACK_HOURS via Events API."""
         cutoff = datetime.now(UTC) - timedelta(hours=LOOKBACK_HOURS)
         events: list[EngagementEvent] = []
         url = f"{GITHUB_API_BASE}/repos/{repo_full_name}/events"
 
-        for page in range(1, 4):  # max 300 events
+        for page in range(1, MAX_EVENTS_PER_REPO // 100 + 1):
             try:
                 items = self._rest_get(url, params={"per_page": 100, "page": page})
             except requests.HTTPError as exc:
                 if exc.response is not None and exc.response.status_code in (404, 451):
                     _log.warning("Repo unavailable: %s (%s)", repo_full_name, exc)
-                    return events
+                    return EngagementSample(events, False)
                 raise
 
-            if not isinstance(items, list) or not items:
-                break
+            if not isinstance(items, list):
+                raise ValueError("Expected a list of GitHub events")
 
-            reached_cutoff = False
             for item in items:
-                kind = item.get("type", "")
-                if kind not in _SCAN_EVENT_TYPES:
-                    continue
-
                 occurred_at: datetime | None = None
                 raw_ts = item.get("created_at")
                 if raw_ts:
                     occurred_at = _parse_iso(raw_ts)
                     if occurred_at < cutoff:
-                        reached_cutoff = True
-                        break
+                        return EngagementSample(events, True)
+                kind = item.get("type", "")
+                if kind not in _SCAN_EVENT_TYPES:
+                    continue
 
                 if kind == "WatchEvent" and item.get("payload", {}).get("action") != "started":
                     continue
@@ -264,14 +265,13 @@ class GitHubClient:
                     )
                 )
 
-            if reached_cutoff or len(events) >= MAX_EVENTS_PER_REPO:
-                break
-
-        return events
+            if len(items) < 100:
+                return EngagementSample(events, True)
+        return EngagementSample(events, False)
 
     def _fetch_reddit_new_posts(self, subreddit: str) -> list[dict[str, Any]]:
         """Return the most recent subreddit posts using Reddit's public JSON feed."""
-        response = self._session.get(
+        response = requests.get(
             f"{REDDIT_BASE_URL}/r/{subreddit}/new.json",
             params={"limit": REDDIT_POST_LIMIT},
             headers={

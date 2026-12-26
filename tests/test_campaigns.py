@@ -22,7 +22,7 @@ def _score(login: str, composite: float = 0.80) -> SuspicionScore:
         composite=composite,
         classification="likely_fake",
         analysis_mode=RECENT_ANALYSIS_MODE,
-        campaign_id=None,
+        campaign_ids={},
         scan_date=SCAN_DATE,
         account_created_at="2026-05-10",
     )
@@ -43,7 +43,7 @@ def test_campaign_detected_within_window() -> None:
     events = [_ev(login, "owner/repo", i * 10) for i, login in enumerate(logins)]
     result = detect_campaigns(events, scores)
     assert len(result) == 4
-    assert len(set(result.values())) == 1  # all in same campaign
+    assert len({ids["owner/repo"] for ids in result.values()}) == 1  # all in same campaign
 
 
 def test_no_campaign_below_min_size() -> None:
@@ -75,10 +75,9 @@ def test_clean_accounts_excluded_from_campaign() -> None:
     assert "legit" not in result
 
 
-def test_separate_repos_can_link_accounts() -> None:
+def test_separate_repos_cannot_link_accounts() -> None:
     logins = ["b1", "b2", "b3", "b4"]
     scores = {login: _score(login) for login in logins}
-    # b1+b2 on repo-a, b2+b3+b4 on repo-b — union-find should link all
     events = [
         _ev("b1", "x/repo-a", 0),
         _ev("b2", "x/repo-a", 10),
@@ -87,5 +86,19 @@ def test_separate_repos_can_link_accounts() -> None:
         _ev("b4", "x/repo-b", 40),
     ]
     result = detect_campaigns(events, scores)
-    assert len(result) == 4
-    assert len(set(result.values())) == 1
+    assert result == {}
+
+
+def test_chain_exceeding_three_hours_does_not_qualify() -> None:
+    scores = {login: _score(login) for login in "abcd"}
+    events = [_ev(login, "x/a", i * 90) for i, login in enumerate(scores)]
+    assert detect_campaigns(events, scores) == {}
+
+
+def test_shared_member_retains_both_repo_campaigns_at_boundary() -> None:
+    scores = {login: _score(login) for login in "abcd"}
+    events = [_ev(login, repo, i * 60) for repo in ("x/a", "x/b") for i, login in enumerate(scores)]
+    result = detect_campaigns(events, scores)
+    assert result["a"]["x/a"] != result["a"]["x/b"]
+    assert all(membership == result["a"] for membership in result.values())
+    assert detect_campaigns(events[::-1], scores) == result

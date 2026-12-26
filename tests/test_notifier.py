@@ -37,7 +37,7 @@ def _suspect(login: str) -> SuspicionScore:
         composite=0.8,
         classification="likely_fake",
         analysis_mode=RECENT_ANALYSIS_MODE,
-        campaign_id="c-1234abcd",
+        campaign_ids={"owner/repo": ("c-1234abcd",)},
         scan_date="2026-05-19",
         account_created_at="2026-05-15",
         target_repos=("owner/repo",),
@@ -49,7 +49,7 @@ def test_issue_body_mentions_discovery_sources_allowlist_and_capped_coverage() -
 
     assert "Allowlisted accounts excluded | 2" in body
     assert "github_search_recent, reddit_osinttools" in body
-    assert "capped by the recent-events API limit" in body
+    assert "incomplete (event limit reached or repository unavailable)" in body
     assert "exclude accounts on the current false-positive allowlist" in body
     assert "for information only" in body.lower()
     assert "no action is required" in body.lower()
@@ -60,3 +60,11 @@ def test_comment_body_mentions_complete_coverage_when_not_capped() -> None:
 
     assert "Event coverage | complete" in body
     assert "Discovery sources | github_search_recent, reddit_osinttools" in body
+
+
+def test_issue_body_only_displays_campaigns_for_target_repo() -> None:
+    suspect = _suspect("bot-1")
+    suspect.campaign_ids["other/repo"] = ("c-unrelated",)
+    body = _issue_body(_report(event_sample_complete=True), [suspect])
+    assert "c-1234abcd" in body
+    assert "c-unrelated" not in body

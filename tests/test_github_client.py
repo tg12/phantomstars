@@ -41,15 +41,17 @@ def test_extract_repos_from_reddit_post_deduplicates_owner_repo_links() -> None:
     assert repos == ["example/project", "other/repo"]
 
 
-def test_fetch_reddit_new_posts_skips_blocked_subreddit(caplog) -> None:
+def test_fetch_reddit_new_posts_skips_blocked_subreddit(caplog, monkeypatch) -> None:
     client = GitHubClient(token="test-token")
     response = MagicMock()
     response.status_code = 403
     response.raise_for_status.side_effect = requests.HTTPError(response=response)
-    client._session.get = MagicMock(return_value=response)  # type: ignore[method-assign]
+    get = MagicMock(return_value=response)
+    monkeypatch.setattr(requests, "get", get)
 
     with caplog.at_level(logging.WARNING):
         posts = client._fetch_reddit_new_posts("osinttools")
+    assert "Authorization" not in get.call_args.kwargs["headers"]
 
     assert posts == []
     assert "Skipping Reddit seed source r/osinttools due to HTTP 403" in caplog.text
@@ -65,3 +67,23 @@ def test_repository_search_reports_rejected_token(monkeypatch) -> None:
         client.get_new_repos()
 
     assert "test-token" not in str(error.value)
+
+
+@pytest.mark.parametrize(("raw_count", "complete"), [(299, True), (300, False)])
+def test_raw_event_cap_before_filtering(monkeypatch, raw_count: int, complete: bool) -> None:
+    client = GitHubClient("test-token")
+    raw = [{"type": "ForkEvent", "actor": {"login": "user"}}] + [{"type": "PushEvent"}] * (
+        raw_count - 1
+    )
+    pages = iter(raw[i : i + 100] for i in range(0, raw_count, 100))
+    monkeypatch.setattr(client, "_rest_get", lambda *args, **kwargs: next(pages))
+    sample = client.get_recent_engagement("owner/repo")
+    assert len(sample.events) == 1
+    assert sample.complete is complete
+
+
+def test_raw_cutoff_on_unrelated_event(monkeypatch) -> None:
+    client = GitHubClient("test-token")
+    raw = [{"type": "PushEvent", "created_at": "2020-01-01T00:00:00Z"}] * 100
+    monkeypatch.setattr(client, "_rest_get", lambda *args, **kwargs: raw)
+    assert client.get_recent_engagement("owner/repo").complete

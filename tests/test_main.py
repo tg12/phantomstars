@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import dataclasses
 from pathlib import Path
 
 import pytest
+import requests
 
 from phantomstars.config import LIFETIME_ANALYSIS_MODE, RECENT_ANALYSIS_MODE
 from phantomstars.main import (
@@ -15,9 +17,9 @@ from phantomstars.main import (
     _parse_analysis_mode,
     _parse_target_repo,
     _read_github_token,
-    _recent_event_sample_complete,
+    _scan_client,
 )
-from phantomstars.models import EngagementEvent, SuspicionScore
+from phantomstars.models import EngagementEvent, EngagementSample, SuspicionScore
 
 SCAN_DATE = "2026-05-18"
 
@@ -38,7 +40,7 @@ def _score(
         composite=0.8,
         classification=classification,  # type: ignore[arg-type]
         analysis_mode=RECENT_ANALYSIS_MODE,
-        campaign_id=campaign_id,
+        campaign_ids={repo: (campaign_id,)} if campaign_id else {},
         scan_date=SCAN_DATE,
         account_created_at="2026-05-10",
         target_repos=(repo,),
@@ -60,10 +62,10 @@ class RetryClient:
         self.calls = 0
         self.lifetime_calls = 0
 
-    def get_recent_engagement(self, repo_full_name: str) -> list[EngagementEvent]:
+    def get_recent_engagement(self, repo_full_name: str) -> EngagementSample:
         response = self.responses[self.calls]
         self.calls += 1
-        return response
+        return EngagementSample(response, True)
 
     def get_lifetime_engagement(self, repo_full_name: str) -> list[EngagementEvent]:
         self.lifetime_calls += 1
@@ -143,13 +145,6 @@ def test_filter_allowlisted_events_removes_users_from_repo_metrics() -> None:
     assert excluded == {"owner/repo": {"allowlisted-user"}}
 
 
-def test_recent_event_sample_complete_marks_capped_recent_windows() -> None:
-    capped = [_event(f"user-{index}", "owner/repo") for index in range(300)]
-
-    assert _recent_event_sample_complete(capped, RECENT_ANALYSIS_MODE) is False
-    assert _recent_event_sample_complete(capped, LIFETIME_ANALYSIS_MODE) is True
-
-
 def test_load_prior_likely_fake_history_filters_non_likely_fake(tmp_path: Path) -> None:
     ledger = tmp_path / "suspects.jsonl"
     ledger.write_text(
@@ -178,8 +173,13 @@ def test_parse_target_repo_reads_owner_repo(monkeypatch: pytest.MonkeyPatch) -> 
     assert _parse_target_repo() == "owner/repo"
 
 
-def test_parse_target_repo_rejects_invalid_value(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("PHANTOMSTARS_TARGET_REPO", "not-a-repo")
+@pytest.mark.parametrize(
+    "value", ["not-a-repo", "owner/..", "owner/repo?query", "owner/repo/extra"]
+)
+def test_parse_target_repo_rejects_invalid_value(
+    monkeypatch: pytest.MonkeyPatch, value: str
+) -> None:
+    monkeypatch.setenv("PHANTOMSTARS_TARGET_REPO", value)
     with pytest.raises(ValueError, match="owner/repo"):
         _parse_target_repo()
 
@@ -199,7 +199,8 @@ def test_collect_repo_events_retries_once_in_targeted_mode() -> None:
         analysis_mode=RECENT_ANALYSIS_MODE,
     )
 
-    assert len(events) == 1
+    assert len(events.events) == 1
+    assert events.complete
     assert client.calls == 2
 
 
@@ -213,7 +214,8 @@ def test_collect_repo_events_uses_lifetime_path_when_requested() -> None:
         analysis_mode=LIFETIME_ANALYSIS_MODE,
     )
 
-    assert len(events) == 1
+    assert len(events.events) == 1
+    assert events.complete
     assert client.lifetime_calls == 1
     assert client.calls == 0
 
@@ -237,3 +239,36 @@ def test_read_github_token_requires_value(monkeypatch: pytest.MonkeyPatch) -> No
     monkeypatch.delenv("GH_TOKEN", raising=False)
     with pytest.raises(RuntimeError, match="GH_TOKEN is required"):
         _read_github_token()
+
+
+@pytest.mark.parametrize("status", [401, 403, 200])
+def test_fallback_only_on_rejected_pat(monkeypatch, status: int) -> None:
+    monkeypatch.setenv("GH_TOKEN", "pat")
+    monkeypatch.setenv("PHANTOMSTARS_ACTIONS_TOKEN", "actions")
+    responses = iter([status, 200])
+
+    def get(*args, **kwargs):
+        response = requests.Response()
+        response.status_code = next(responses)
+        response._content = b"{}"
+        return response
+
+    monkeypatch.setattr(requests.Session, "get", get)
+    if status == 403:
+        with pytest.raises(requests.HTTPError):
+            _scan_client()
+    else:
+        _, can_notify = _scan_client()
+        assert can_notify == (status == 200)
+
+
+def test_shared_account_does_not_transfer_campaign_to_other_repo() -> None:
+    score = _score("shared", "x/a", campaign_id="c-1")
+    score = dataclasses.replace(score, target_repos=("x/a", "x/b"))
+    reports = _build_repo_reports(
+        [score],
+        [_event("shared", repo) for repo in score.target_repos],
+        SCAN_DATE,
+        RECENT_ANALYSIS_MODE,
+    )
+    assert {r.full_name: r.campaign_count for r in reports} == {"x/a": 1, "x/b": 0}

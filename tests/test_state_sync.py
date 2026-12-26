@@ -84,6 +84,6 @@ def test_sync_generated_state_merges_ledgers_and_rebuilds_readme(tmp_path: Path)
     repos_lines = workspace_repos.read_text(encoding="utf-8").splitlines()
     assert len(repos_lines) == 2
     readme_text = readme.read_text(encoding="utf-8")
-    assert "| 2026-05-19 | 1 | 1 | 0 | 0 | 1 |" in readme_text
+    assert "| 2026-05-19 | 1 | 1 | 0 | 1 | 1 |" in readme_text
     assert "reddit_osinttools" in readme_text
-    assert "capped" in readme_text
+    assert "incomplete" in readme_text

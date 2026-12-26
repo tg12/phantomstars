@@ -54,7 +54,7 @@ This is part of the broader [AI Slop Intelligence](https://labs.jamessawyer.co.u
 7. Detects **coordinated campaigns** using timestamp clustering and union-find: clusters of suspicious accounts that engaged within a 3-hour window
 8. Applies the false-positive allowlist before ledger writes, repo-level ratios, dashboards, and notifications so every visible metric uses the same population
 9. Appends all suspects to an append-only JSONL ledger committed back to this repo
-10. Publishes a per-repo intelligence feed showing which repos are being targeted, which discovery sources found them, and whether the Events API window was complete or capped
+10. Publishes a per-repo intelligence feed showing which repos are being targeted, which discovery sources found them, and whether the Events API window was complete or incomplete
 11. **Files GitHub issues directly on targeted repos** so maintainers see the campaign data in their own issue tracker
 12. Writes a formatted scan report to the GitHub Actions job summary
 
@@ -200,9 +200,9 @@ Each account receives a composite suspicion score (0.0 = clean, 1.0 = likely fak
 
 ### Campaign detection
 
-A **campaign** is a group of &ge; 4 suspicious accounts that all engaged with the same repo within a 3-hour window. The algorithm uses union-find to build connected components; accounts that co-engaged within the window are merged, and any component above the minimum size is flagged as a coordinated campaign.
+A **campaign** is a group of &ge; 4 suspicious accounts that all engaged with the same repo within a 3-hour window. The detector checks rolling windows separately for each repository and counts distinct accounts. Overlapping windows with identical membership count once.
 
-Campaign IDs are stable SHA-256 fingerprints of the sorted member set. The same campaign detected on consecutive days will have the same ID as long as membership is unchanged.
+Campaign IDs are stable SHA-256 fingerprints of the repository and sorted member set. The same campaign detected on consecutive days will have the same ID as long as membership is unchanged.
 
 **Why campaigns are the real signal:** Individual scores have meaningful false positive rates. A new developer with a sparse profile can score 0.80 alone. Forty accounts all scoring 0.75+, created within the same week, all starring the same repo within 90 minutes, is not a coincidence. The campaign signal is where the data becomes actionable: the difference between a suspicious data point and evidence of a coordinated operation.
 
@@ -222,7 +222,7 @@ All findings are committed to [`data/suspects.jsonl`](data/suspects.jsonl) and [
   "activity_score": 0.85,
   "composite": 0.842,
   "classification": "likely_fake",
-  "campaign_id": "c-a3f9b2e1",
+  "campaign_ids": {"owner/repo": ["c-a3f9b2e1"]},
   "scan_date": "2026-05-17",
   "account_created_at": "2026-05-15",
   "target_repos": ["owner/repo-a", "owner/repo-b"]
@@ -265,7 +265,7 @@ jq 'select(.scan_date == "2026-05-17") | [.full_name, .fakeness_ratio, .likely_f
 jq 'select(.scan_date == "2026-05-17") | [.full_name, .known_likely_fake_ratio, .repeat_offenders] | @tsv' -r data/repos.jsonl | sort -t$'\''\t'\'' -k2 -rn
 
 # All members of a specific campaign
-jq 'select(.campaign_id == "c-a3f9b2e1") | [.login, .account_created_at, .composite] | @tsv' -r data/suspects.jsonl
+jq 'select((.campaign_ids["owner/repo"] // []) | index("c-a3f9b2e1")) | [.login, .account_created_at, .composite] | @tsv' -r data/suspects.jsonl
 
 # Repos a specific account targeted
 jq 'select(.login == "user98432") | .target_repos[]' data/suspects.jsonl
@@ -290,7 +290,7 @@ Create a **classic** Personal Access Token with scopes:
 
 **Settings &rarr; Secrets and variables &rarr; Actions &rarr; New repository secret** &rarr; name it `GH_TOKEN`.
 
-> The default `GITHUB_TOKEN` has restricted rate limits and cannot call the user GraphQL endpoint at full capacity. A PAT is required.
+> If GH_TOKEN is missing or rejected, Actions uses its repository token for analysis only. External notifications require a valid PAT. Manual runs default to notifications off.
 
 ### 3. Enable Actions
 
@@ -359,7 +359,7 @@ phantomstars/
 │   ├── models.py                      # Frozen dataclasses
 │   ├── github_client.py               # REST + GraphQL, tenacity retries, rate-limit aware
 │   ├── heuristics.py                  # Per-user composite scoring engine
-│   ├── campaigns.py                   # Timestamp clustering + union-find
+│   ├── campaigns.py                   # Repository-scoped rolling windows
 │   ├── storage.py                     # JSONL append + query helpers
 │   ├── reporter.py                    # README dashboard injector
 │   ├── notifier.py                    # GitHub Issues notifier (files on targeted repos)
@@ -380,7 +380,7 @@ phantomstars/
 ## Limitations and known failure modes
 
 - **Events API cap:** maximum 300 recent events per repo. Repos with thousands of stars in a day have partial coverage.
-- **Coverage flag:** repos that hit the 300-event cap are marked as `capped` in reports and dashboards; ratios on those repos are conservative samples, not full-day counts.
+- **Coverage flag:** repos that hit the raw 300-event cap or become unavailable are marked as `incomplete` in reports and dashboards; ratios on those repos are conservative samples, not full-day counts.
 - **Search index lag:** GitHub's search index is eventually consistent. Repos created seconds before the scan boundary may be missed.
 - **Heuristic drift:** Bot operators adapt. Score weights may require periodic tuning; adjust constants in `config.py`.
 - **Individual false positives:** A new developer with a sparse profile scores 0.75+ in isolation. Campaign membership is the high-confidence signal.

@@ -125,7 +125,7 @@ def score_user(
         composite=round(composite, 3),
         classification=_classify(composite),
         analysis_mode=analysis_mode,
-        campaign_id=None,
+        campaign_ids={},
         scan_date=scan_date,
         account_created_at=profile.created_at.date().isoformat(),
     )

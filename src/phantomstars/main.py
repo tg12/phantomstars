@@ -8,15 +8,17 @@ from __future__ import annotations
 import dataclasses
 import logging
 import os
+import re
 from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
+
+import requests
 
 from phantomstars.campaigns import detect_campaigns
 from phantomstars.config import (
     EXCLUDED_ISSUE_OWNERS,
     LIFETIME_ANALYSIS_MODE,
-    MAX_EVENTS_PER_REPO,
     RECENT_ANALYSIS_MODE,
     REPOS_FILE,
     SUSPECTS_FILE,
@@ -29,6 +31,7 @@ from phantomstars.models import (
     AnalysisMode,
     Classification,
     EngagementEvent,
+    EngagementSample,
     RepoReport,
     SuspicionScore,
 )
@@ -74,8 +77,7 @@ def _build_repo_reports(
                 repo_likely[repo] += 1
             else:
                 repo_suspicious[repo] += 1
-            if score.campaign_id:
-                repo_campaigns[repo].add(score.campaign_id)
+            repo_campaigns[repo].update(score.campaign_ids.get(repo, ()))
 
     reports: list[RepoReport] = []
     targeted = (
@@ -141,12 +143,31 @@ def _read_github_token() -> str:
     return token
 
 
+def _scan_client() -> tuple[GitHubClient, bool]:
+    """Use a repository-scoped Actions token for analysis when the PAT is unavailable."""
+    fallback = os.getenv("PHANTOMSTARS_ACTIONS_TOKEN", "").strip()
+    if os.getenv("GH_TOKEN", "").strip() or not fallback:
+        client = GitHubClient(_read_github_token())
+        try:
+            client.verify_access()
+        except requests.HTTPError as exc:
+            if not fallback or exc.response is None or exc.response.status_code != 401:
+                raise
+        else:
+            return client, True
+    _log.warning(
+        "GH_TOKEN missing or rejected. Using the Actions token for analysis only. External notifications disabled."
+    )
+    client = GitHubClient(fallback)
+    client.verify_access()
+    return client, False
+
+
 def _parse_target_repo() -> str | None:
     raw = os.environ.get("PHANTOMSTARS_TARGET_REPO", "").strip()
     if not raw:
         return None
-    parts = raw.split("/")
-    if len(parts) != 2 or not all(parts):
+    if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", raw) or raw.endswith(("/.", "/..")):
         raise ValueError(
             "PHANTOMSTARS_TARGET_REPO must be set as 'owner/repo' when targeting one repo"
         )
@@ -167,12 +188,12 @@ def _collect_repo_events(
     repo_full_name: str,
     targeted_mode: bool,
     analysis_mode: AnalysisMode,
-) -> list[EngagementEvent]:
+) -> EngagementSample:
     if analysis_mode == LIFETIME_ANALYSIS_MODE:
-        return client.get_lifetime_engagement(repo_full_name)
+        return EngagementSample(client.get_lifetime_engagement(repo_full_name), True)
 
     events = client.get_recent_engagement(repo_full_name)
-    if not events and targeted_mode:
+    if not events.events and targeted_mode:
         for attempt in range(2, 4):
             _log.warning(
                 "No engagement events returned for %s; retrying targeted fetch (%d/3)",
@@ -180,18 +201,9 @@ def _collect_repo_events(
                 attempt,
             )
             events = client.get_recent_engagement(repo_full_name)
-            if events:
+            if events.events:
                 break
     return events
-
-
-def _recent_event_sample_complete(
-    events: list[EngagementEvent], analysis_mode: AnalysisMode
-) -> bool:
-    """Return False when a recent scan likely hit the Events API cap."""
-    if analysis_mode == LIFETIME_ANALYSIS_MODE:
-        return True
-    return len(events) < MAX_EVENTS_PER_REPO
 
 
 def _filter_allowlisted_events(
@@ -212,7 +224,6 @@ def _filter_allowlisted_events(
 def _write_step_summary(
     suspects: list[SuspicionScore],
     repo_reports: list[RepoReport],
-    campaign_map: dict[str, str],
     scan_date: str,
     analysis_mode: AnalysisMode,
 ) -> None:
@@ -223,7 +234,7 @@ def _write_step_summary(
 
     likely_count = sum(1 for s in suspects if s.classification == "likely_fake")
     suspicious_count = sum(1 for s in suspects if s.classification == "suspicious")
-    campaign_count = len(set(campaign_map.values()))
+    campaign_count = sum(report.campaign_count for report in repo_reports)
     high_risk_repos = [r for r in repo_reports if r.classification == "likely_fake"]
 
     lines = [
@@ -251,7 +262,7 @@ def _write_step_summary(
             pct = f"{r.fakeness_ratio * 100:.1f}%"
             known_pct = f"{r.known_likely_fake_ratio * 100:.1f}%"
             flag = " :warning:" if r.classification == "likely_fake" else ""
-            coverage = "complete" if r.event_sample_complete else "capped-300-events"
+            coverage = "complete" if r.event_sample_complete else "incomplete"
             lines.append(
                 f"| [{r.full_name}](https://github.com/{r.full_name}){flag}"
                 f" | {r.total_scanned} | {r.likely_fake} | {known_pct}"
@@ -262,17 +273,18 @@ def _write_step_summary(
     if campaign_count > 0:
         campaign_sizes: dict[str, int] = defaultdict(int)
         for s in suspects:
-            if s.campaign_id:
-                campaign_sizes[s.campaign_id] += 1
+            for ids in s.campaign_ids.values():
+                for campaign in ids:
+                    campaign_sizes[campaign] += 1
 
         lines += [
             "### Active campaigns",
             "",
-            "| Campaign ID | Members | Classification |",
-            "|-------------|---------|----------------|",
+            "| Campaign ID | Members |",
+            "|-------------|---------|",
         ]
         for cid, size in sorted(campaign_sizes.items(), key=lambda x: x[1], reverse=True)[:10]:
-            lines.append(f"| `{cid}` | {size} | likely_fake |")
+            lines.append(f"| `{cid}` | {size} |")
         lines.append("")
 
     lines += [
@@ -289,11 +301,10 @@ def _write_step_summary(
 def main() -> None:
     """Run the full daily or targeted phantomstars scan pipeline."""
     setup_logging()
-    gh_token = _read_github_token()
     scan_date = datetime.now(UTC).date().isoformat()
     suspects_path = Path(SUSPECTS_FILE)
     repos_path = Path(REPOS_FILE)
-    client = GitHubClient(token=gh_token)
+    client, can_notify = _scan_client()
     target_repo = _parse_target_repo()
     analysis_mode = _parse_analysis_mode() if target_repo is not None else RECENT_ANALYSIS_MODE
     prior_likely_fake_history = _load_prior_likely_fake_history(suspects_path)
@@ -339,12 +350,14 @@ def main() -> None:
             targeted_mode=target_repo is not None,
             analysis_mode=analysis_mode,
         )
-        flat_events.extend(events)
-        repo_sample_completeness[repo] = _recent_event_sample_complete(events, analysis_mode)
+        flat_events.extend(events.events)
+        repo_sample_completeness[repo] = events.complete
     _log.info("Total engagement events: %d", len(flat_events))
 
+    allowlist = load_allowlist()
+    filtered_events, allowlisted_by_repo = _filter_allowlisted_events(flat_events, allowlist)
     # 3. Fetch user profiles for unique logins
-    logins = list({ev.user_login for ev in flat_events})
+    logins = list({ev.user_login for ev in filtered_events})
     _log.info("Unique users to profile: %d", len(logins))
     if analysis_mode == LIFETIME_ANALYSIS_MODE:
         profiles = client.batch_fetch_profiles_for_lifetime(logins)
@@ -358,35 +371,30 @@ def main() -> None:
     }
 
     # 5. Detect campaigns
-    campaign_map = detect_campaigns(flat_events, scores)
+    campaign_map = detect_campaigns(filtered_events, scores)
     _log.info(
         "Campaign members: %d across %d campaigns",
         len(campaign_map),
-        len(set(campaign_map.values())),
+        len({cid for repos in campaign_map.values() for ids in repos.values() for cid in ids}),
     )
 
     # 6. Build login -> repos mapping from events
     login_repos: dict[str, list[str]] = defaultdict(list)
-    for ev in flat_events:
+    for ev in filtered_events:
         if ev.repo_full_name not in login_repos[ev.user_login]:
             login_repos[ev.user_login].append(ev.repo_full_name)
 
     # 7. Rebuild scores with campaign IDs and target_repos (SuspicionScore is frozen)
-    final_scores: list[SuspicionScore] = [
+    visible_scores: list[SuspicionScore] = [
         dataclasses.replace(
             score,
-            campaign_id=campaign_map.get(login),
+            campaign_ids=campaign_map.get(login, {}),
             target_repos=tuple(sorted(login_repos.get(login, []))),
         )
         for login, score in scores.items()
     ]
 
     # 8. Persist suspects only -- skip allowlisted accounts
-    allowlist = load_allowlist()
-    if allowlist:
-        _log.info("Allowlist contains %d entries", len(allowlist))
-    filtered_events, allowlisted_by_repo = _filter_allowlisted_events(flat_events, allowlist)
-    visible_scores = [s for s in final_scores if s.login.lower() not in allowlist]
     suspects = [s for s in visible_scores if s.classification != "clean"]
     _log.info(
         "Suspects: %d likely_fake, %d suspicious",
@@ -427,10 +435,11 @@ def main() -> None:
             "Skipping issue notifications for %d repo(s) owned by excluded organisations",
             excluded_count,
         )
-    notify_all(client, issueable_reports, suspects)
+    if can_notify and os.getenv("PHANTOMSTARS_NOTIFY") != "false":
+        notify_all(client, issueable_reports, suspects)
 
     # 12. Write GitHub Actions step summary
-    _write_step_summary(suspects, repo_reports, campaign_map, scan_date, analysis_mode)
+    _write_step_summary(suspects, repo_reports, scan_date, analysis_mode)
 
     _log.info("Scan complete for %s", scan_date)
 
