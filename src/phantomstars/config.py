@@ -5,13 +5,15 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 GITHUB_API_BASE: str = "https://api.github.com"
 GITHUB_GRAPHQL_URL: str = "https://api.github.com/graphql"
 GITHUB_TRENDING_URL: str = "https://github.com/trending"
 REDDIT_BASE_URL: str = "https://www.reddit.com"
 
-RECENT_ANALYSIS_MODE: str = "recent"
-LIFETIME_ANALYSIS_MODE: str = "lifetime"
+RECENT_ANALYSIS_MODE: Literal["recent"] = "recent"
+LIFETIME_ANALYSIS_MODE: Literal["lifetime"] = "lifetime"
 
 # Scan scope
 LOOKBACK_HOURS: int = 24  # events window — how far back to pull stars/forks

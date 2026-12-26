@@ -14,8 +14,8 @@ from phantomstars.main import (
     _load_prior_likely_fake_history,
     _parse_analysis_mode,
     _parse_target_repo,
-    _recent_event_sample_complete,
     _read_github_token,
+    _recent_event_sample_complete,
 )
 from phantomstars.models import EngagementEvent, SuspicionScore
 
