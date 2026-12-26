@@ -38,10 +38,10 @@ def _coverage_label(report: RepoReport) -> str:
         return "complete"
     if report.event_sample_complete:
         return "complete"
-    return "capped by the recent-events API limit (300 events)"
+    return "incomplete (event limit reached or repository unavailable)"
 
 
-def _suspect_table(suspects: list[SuspicionScore]) -> str:
+def _suspect_table(repo: str, suspects: list[SuspicionScore]) -> str:
     top = sorted(suspects, key=lambda s: s.composite, reverse=True)[:_SUSPECT_TABLE_LIMIT]
     header = (
         "| Account | Created | Score | Classification | Campaign |\n"
@@ -50,7 +50,7 @@ def _suspect_table(suspects: list[SuspicionScore]) -> str:
     rows = []
     for s in top:
         link = f"[{s.login}](https://github.com/{s.login})"
-        campaign = f"`{s.campaign_id}`" if s.campaign_id else "--"
+        campaign = ", ".join(f"`{cid}`" for cid in s.campaign_ids.get(repo, ())) or "--"
         rows.append(
             f"| {link} | {s.account_created_at} | {s.composite:.3f}"
             f" | {s.classification} | {campaign} |"
@@ -63,8 +63,8 @@ def _suspect_table(suspects: list[SuspicionScore]) -> str:
     return f"{header}\n" + "\n".join(rows) + note
 
 
-def _campaign_table(suspects: list[SuspicionScore]) -> str:
-    sizes = Counter(s.campaign_id for s in suspects if s.campaign_id)
+def _campaign_table(repo: str, suspects: list[SuspicionScore]) -> str:
+    sizes = Counter(cid for s in suspects for cid in s.campaign_ids.get(repo, ()))
     if not sizes:
         return "*No coordinated campaigns detected in this scan.*"
     header = "| Campaign ID | Members |\n|-------------|---------|"
@@ -110,11 +110,11 @@ a possible fake star/fork campaign targeting this repository.
 
 ### Campaigns
 
-{_campaign_table(suspects)}
+{_campaign_table(report.full_name, suspects)}
 
 ### Suspect accounts
 
-{_suspect_table(suspects)}
+{_suspect_table(report.full_name, suspects)}
 
 ---
 
@@ -151,7 +151,7 @@ def _comment_body(report: RepoReport, suspects: list[SuspicionScore]) -> str:
 | Discovery sources | {", ".join(report.discovery_sources) or "--"} |
 | Event coverage | {_coverage_label(report)} |
 
-{_suspect_table(suspects)}
+{_suspect_table(report.full_name, suspects)}
 """
 
 

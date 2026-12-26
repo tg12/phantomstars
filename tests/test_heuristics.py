@@ -28,9 +28,9 @@ def test_scan_date_preserved(clean_profile: UserProfile) -> None:
     assert result.scan_date == SCAN_DATE
 
 
-def test_campaign_id_is_none_by_default(bot_profile: UserProfile) -> None:
+def test_campaign_ids_are_empty_by_default(bot_profile: UserProfile) -> None:
     result = score_user(bot_profile, SCAN_DATE, RECENT_ANALYSIS_MODE)
-    assert result.campaign_id is None
+    assert result.campaign_ids == {}
 
 
 def test_target_repos_empty_by_default(bot_profile: UserProfile) -> None:

@@ -36,7 +36,11 @@ def _format_percent(value: object) -> str:
     return f"{numeric * 100:.1f}%"
 
 
-def _build_daily_table(records: list[Record]) -> str:
+def _build_daily_table(records: list[Record], repo_records: list[Record]) -> str:
+    counts: dict[str, int] = defaultdict(int)
+    latest = {(str(r["scan_date"]), str(r["full_name"])): r for r in repo_records}
+    for report in latest.values():
+        counts[str(report["scan_date"])] += int(str(report["campaign_count"]))
     by_date: dict[str, list[Record]] = defaultdict(list)
     for r in records:
         date = str(r.get("scan_date", "unknown"))
@@ -57,7 +61,7 @@ def _build_daily_table(records: list[Record]) -> str:
         scanned = len(day)
         likely = len(likely_fake_logins)
         suspicious = sum(1 for r in day if r.get("classification") == "suspicious")
-        campaigns = len({r.get("campaign_id") for r in day if r.get("campaign_id")})
+        campaigns = counts[date]
         if date in visible_dates:
             rows.append(
                 f"| {date} | {scanned} | {likely} | {suspicious} | {campaigns} | {new_fakes} |"
@@ -70,12 +74,12 @@ def _build_daily_table(records: list[Record]) -> str:
 
 
 def _build_repo_table(repo_records: list[Record], scan_date: str) -> str:
-    today = [r for r in repo_records if r.get("scan_date") == scan_date]
+    today = {str(r["full_name"]): r for r in repo_records if r.get("scan_date") == scan_date}
     if not today:
         return f"{_REPO_TABLE_HEADER}\n| *No data for {scan_date}* | — | — | — | — | — | — | — |"
 
     today_sorted = sorted(
-        today,
+        today.values(),
         key=lambda r: (r.get("likely_fake", 0), r.get("fakeness_ratio", 0.0)),
         reverse=True,
     )[:25]
@@ -88,7 +92,7 @@ def _build_repo_table(repo_records: list[Record], scan_date: str) -> str:
         known_pct = _format_percent(r.get("known_likely_fake_ratio", 0.0))
         pct = _format_percent(r.get("fakeness_ratio", 0.0))
         campaigns = r.get("campaign_count", 0)
-        coverage = "complete" if r.get("event_sample_complete", True) else "capped"
+        coverage = "complete" if r.get("event_sample_complete", True) else "incomplete"
         discovery_sources = r.get("discovery_sources", ())
         sources = (
             ", ".join(discovery_sources) if isinstance(discovery_sources, (tuple, list)) else "--"
@@ -124,15 +128,14 @@ def update_readme(
     content = readme_path.read_text(encoding="utf-8")
 
     suspect_records = load_all(suspects_path)
-    daily_table = _build_daily_table(suspect_records)
+    repo_records = load_all(repos_path) if repos_path is not None and repos_path.exists() else []
+    daily_table = _build_daily_table(suspect_records, repo_records)
     content = _inject_block(content, README_START_MARKER, README_END_MARKER, daily_table)
 
-    if repos_path is not None and repos_path.exists():
-        repo_records = load_all(repos_path)
-        if repo_records:
-            scan_date = str(max(r.get("scan_date", "") for r in repo_records))
-            repo_table = _build_repo_table(repo_records, scan_date)
-            content = _inject_block(content, _REPO_START_MARKER, _REPO_END_MARKER, repo_table)
+    if repo_records:
+        scan_date = str(max(r.get("scan_date", "") for r in repo_records))
+        repo_table = _build_repo_table(repo_records, scan_date)
+        content = _inject_block(content, _REPO_START_MARKER, _REPO_END_MARKER, repo_table)
 
     readme_path.write_text(content, encoding="utf-8")
     _log.info("README dashboard updated")

@@ -58,6 +58,12 @@ class EngagementEvent:
 
 
 @dataclass(frozen=True, slots=True)
+class EngagementSample:
+    events: list[EngagementEvent]
+    complete: bool
+
+
+@dataclass(frozen=True, slots=True)
 class SuspicionScore:
     """Composite per-account scoring result for one scan date."""
 
@@ -69,7 +75,7 @@ class SuspicionScore:
     composite: float
     classification: Classification
     analysis_mode: AnalysisMode
-    campaign_id: str | None
+    campaign_ids: dict[str, tuple[str, ...]]
     scan_date: str
     account_created_at: str  # ISO date YYYY-MM-DD sourced from GitHub createdAt field
     target_repos: tuple[str, ...] = ()
