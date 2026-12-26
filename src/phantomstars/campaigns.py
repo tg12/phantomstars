@@ -44,6 +44,9 @@ def detect_campaigns(
                 continue
             if len(counts) >= MIN_CAMPAIGN_SIZE:
                 groups.add(frozenset(counts))
+                # Consume these events so the next window cannot recount this burst.
+                start = end + 1
+                counts.clear()
 
         ids: dict[str, list[str]] = defaultdict(list)
         for members in groups:

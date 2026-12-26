@@ -41,17 +41,17 @@ def _build_daily_table(records: list[Record], repo_records: list[Record]) -> str
     latest = {(str(r["scan_date"]), str(r["full_name"])): r for r in repo_records}
     for report in latest.values():
         counts[str(report["scan_date"])] += int(str(report["campaign_count"]))
-    by_date: dict[str, list[Record]] = defaultdict(list)
+    by_date: dict[str, dict[str, Record]] = defaultdict(dict)
     for r in records:
         date = str(r.get("scan_date", "unknown"))
-        by_date[date].append(r)
+        by_date[date][str(r["login"])] = r
 
     all_dates = sorted(by_date.keys())
     visible_dates = set(all_dates[-30:])
     seen_likely_fake_logins: set[str] = set()
     rows = []
     for date in all_dates:
-        day = by_date[date]
+        day = by_date[date].values()
         likely_fake_logins = {
             str(r["login"]) for r in day if r.get("classification") == "likely_fake"
         }

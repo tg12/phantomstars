@@ -200,7 +200,7 @@ Each account receives a composite suspicion score (0.0 = clean, 1.0 = likely fak
 
 ### Campaign detection
 
-A **campaign** is a group of &ge; 4 suspicious accounts that all engaged with the same repo within a 3-hour window. The detector checks rolling windows separately for each repository and counts distinct accounts. Overlapping windows with identical membership count once.
+A **campaign** is a group of &ge; 4 suspicious accounts that all engaged with the same repo within a 3-hour window. The detector checks rolling windows separately for each repository and counts distinct accounts. The earliest qualifying window consumes its events before the next window starts. Repeated groups with identical membership count once per repository.
 
 Campaign IDs are stable SHA-256 fingerprints of the repository and sorted member set. The same campaign detected on consecutive days will have the same ID as long as membership is unchanged.
 
@@ -222,7 +222,7 @@ All findings are committed to [`data/suspects.jsonl`](data/suspects.jsonl) and [
   "activity_score": 0.85,
   "composite": 0.842,
   "classification": "likely_fake",
-  "campaign_ids": {"owner/repo": ["c-a3f9b2e1"]},
+  "campaign_ids": {"owner/repo-a": ["c-a3f9b2e1"]},
   "scan_date": "2026-05-17",
   "account_created_at": "2026-05-15",
   "target_repos": ["owner/repo-a", "owner/repo-b"]
@@ -265,7 +265,7 @@ jq 'select(.scan_date == "2026-05-17") | [.full_name, .fakeness_ratio, .likely_f
 jq 'select(.scan_date == "2026-05-17") | [.full_name, .known_likely_fake_ratio, .repeat_offenders] | @tsv' -r data/repos.jsonl | sort -t$'\''\t'\'' -k2 -rn
 
 # All members of a specific campaign
-jq 'select((.campaign_ids["owner/repo"] // []) | index("c-a3f9b2e1")) | [.login, .account_created_at, .composite] | @tsv' -r data/suspects.jsonl
+jq 'select((.campaign_ids["owner/repo-a"] // []) | index("c-a3f9b2e1")) | [.login, .account_created_at, .composite] | @tsv' -r data/suspects.jsonl
 
 # Repos a specific account targeted
 jq 'select(.login == "user98432") | .target_repos[]' data/suspects.jsonl

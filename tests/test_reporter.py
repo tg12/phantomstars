@@ -36,3 +36,11 @@ def test_daily_campaign_count_uses_latest_repo_report() -> None:
     reports.append(dict(day, full_name="x/b", campaign_count=2))
     table = _build_daily_table([dict(day, login="bot", classification="likely_fake")], reports)
     assert "| 2026-05-01 | 1 | 1 | 0 | 3 | 1 |" in table
+
+
+def test_daily_table_counts_latest_account_once_on_rescan() -> None:
+    records = [
+        {"scan_date": "2026-05-01", "login": "bot", "classification": classification}
+        for classification in ("suspicious", "likely_fake")
+    ]
+    assert "| 2026-05-01 | 1 | 1 | 0 | 0 | 1 |" in _build_daily_table(records, [])

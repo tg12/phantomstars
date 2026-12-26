@@ -102,3 +102,21 @@ def test_shared_member_retains_both_repo_campaigns_at_boundary() -> None:
     assert result["a"]["x/a"] != result["a"]["x/b"]
     assert all(membership == result["a"] for membership in result.values())
     assert detect_campaigns(events[::-1], scores) == result
+
+
+def test_dense_burst_is_not_counted_once_per_overlapping_window() -> None:
+    scores = {str(i): _score(str(i)) for i in range(120)}
+    events = [_ev(login, "x/a", minute) for minute, login in enumerate(scores)]
+    result = detect_campaigns(events, scores)
+    assert len(result) == 120
+    assert len({cid for m in result.values() for cid in m["x/a"]}) == 1
+
+
+def test_disjoint_bursts_keep_distinct_ids() -> None:
+    scores = {login: _score(login) for login in "abcdefg"}
+    events = [_ev(login, "x/a", i) for i, login in enumerate("abcd")]
+    events.extend(_ev(login, "x/a", 240 + i) for i, login in enumerate("defg"))
+    result = detect_campaigns(events, scores)
+    assert len(result["d"]["x/a"]) == 2
+    assert result["a"] != result["g"]
+    assert detect_campaigns(events[::-1], scores) == result
