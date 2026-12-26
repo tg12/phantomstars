@@ -87,3 +87,21 @@ def test_raw_cutoff_on_unrelated_event(monkeypatch) -> None:
     raw = [{"type": "PushEvent", "created_at": "2020-01-01T00:00:00Z"}] * 100
     monkeypatch.setattr(client, "_rest_get", lambda *args, **kwargs: raw)
     assert client.get_recent_engagement("owner/repo").complete
+
+
+@pytest.mark.parametrize(("remaining", "expected_waits"), [(29, []), (1, []), (0, [65])])
+def test_wait_only_when_quota_exhausted(monkeypatch, remaining, expected_waits) -> None:
+    response = requests.Response()
+    response.status_code = 200
+    response.headers.update(
+        {
+            "X-RateLimit-Resource": "search",
+            "X-RateLimit-Remaining": str(remaining),
+            "X-RateLimit-Reset": "1060",
+        }
+    )
+    waits = []
+    monkeypatch.setattr("time.time", lambda: 1000)
+    monkeypatch.setattr("time.sleep", waits.append)
+    GitHubClient("test")._check_rate_limit(response)
+    assert waits == expected_waits

@@ -34,7 +34,6 @@ from phantomstars.config import (
     MAX_LIFETIME_STARGAZERS,
     MAX_NEW_REPOS,
     MIN_STARS_NEW_REPO,
-    RATE_LIMIT_PAUSE_THRESHOLD,
     REDDIT_BASE_URL,
     REDDIT_DISCOVERY_DAYS,
     REDDIT_POST_LIMIT,
@@ -519,9 +518,9 @@ class GitHubClient:
     def _check_rate_limit(self, resp: requests.Response) -> None:
         remaining = int(resp.headers.get("X-RateLimit-Remaining", 9999))
         reset_at = int(resp.headers.get("X-RateLimit-Reset", 0))
-        if remaining < RATE_LIMIT_PAUSE_THRESHOLD:
+        if remaining == 0:
             wait_s = max(0, reset_at - int(time.time())) + 5
-            _log.warning("Rate limit low (%d remaining), sleeping %ds", remaining, wait_s)
+            _log.warning("Rate limit exhausted (%d remaining), sleeping %ds", remaining, wait_s)
             time.sleep(wait_s)
         if resp.status_code == 403 and remaining == 0:
             raise RateLimitError(reset_at)
