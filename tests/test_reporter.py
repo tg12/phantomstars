@@ -23,9 +23,7 @@ def test_build_daily_table_preserves_seen_history_outside_visible_window() -> No
         {"scan_date": f"2026-04-{day:02d}", "login": f"bot-{day}", "classification": "likely_fake"}
         for day in range(1, 31)
     ]
-    records.append(
-        {"scan_date": "2026-05-01", "login": "bot-1", "classification": "likely_fake"}
-    )
+    records.append({"scan_date": "2026-05-01", "login": "bot-1", "classification": "likely_fake"})
 
     table = _build_daily_table(records)
 

@@ -79,9 +79,7 @@ def _build_repo_reports(
 
     reports: list[RepoReport] = []
     targeted = (
-        scanned_repos
-        if scanned_repos is not None
-        else set(repo_likely) | set(repo_suspicious)
+        scanned_repos if scanned_repos is not None else set(repo_likely) | set(repo_suspicious)
     )
     prior_history = historical_likely_fake_dates or {}
     discovery_sources = repo_discovery_sources or {}
@@ -161,9 +159,7 @@ def _parse_analysis_mode() -> AnalysisMode:
         return RECENT_ANALYSIS_MODE
     if raw in {LIFETIME_ANALYSIS_MODE, "lifetime-request"}:
         return LIFETIME_ANALYSIS_MODE
-    raise ValueError(
-        "PHANTOMSTARS_REQUEST_DEPTH must be 'recent' or 'lifetime' for targeted runs"
-    )
+    raise ValueError("PHANTOMSTARS_REQUEST_DEPTH must be 'recent' or 'lifetime' for targeted runs")
 
 
 def _collect_repo_events(
@@ -189,7 +185,9 @@ def _collect_repo_events(
     return events
 
 
-def _recent_event_sample_complete(events: list[EngagementEvent], analysis_mode: AnalysisMode) -> bool:
+def _recent_event_sample_complete(
+    events: list[EngagementEvent], analysis_mode: AnalysisMode
+) -> bool:
     """Return False when a recent scan likely hit the Events API cap."""
     if analysis_mode == LIFETIME_ANALYSIS_MODE:
         return True
@@ -388,12 +386,8 @@ def main() -> None:
     if allowlist:
         _log.info("Allowlist contains %d entries", len(allowlist))
     filtered_events, allowlisted_by_repo = _filter_allowlisted_events(flat_events, allowlist)
-    visible_scores = [
-        s for s in final_scores if s.login.lower() not in allowlist
-    ]
-    suspects = [
-        s for s in visible_scores if s.classification != "clean"
-    ]
+    visible_scores = [s for s in final_scores if s.login.lower() not in allowlist]
+    suspects = [s for s in visible_scores if s.classification != "clean"]
     _log.info(
         "Suspects: %d likely_fake, %d suspicious",
         sum(1 for s in suspects if s.classification == "likely_fake"),
@@ -425,8 +419,7 @@ def main() -> None:
 
     # 11. Create/update GitHub Issues for targeted repos (skip big-org repos)
     issueable_reports = [
-        r for r in repo_reports
-        if r.full_name.split("/")[0].lower() not in EXCLUDED_ISSUE_OWNERS
+        r for r in repo_reports if r.full_name.split("/")[0].lower() not in EXCLUDED_ISSUE_OWNERS
     ]
     excluded_count = len(repo_reports) - len(issueable_reports)
     if excluded_count:

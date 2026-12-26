@@ -426,6 +426,7 @@ class GitHubClient:
         if "errors" in data:
             _log.warning("GraphQL partial errors: %d error(s)", len(data["errors"]))
         return data
+
     @retry(
         retry=retry_if_exception(_should_retry_rest_error),
         wait=wait_exponential(multiplier=1, min=2, max=30),
@@ -438,6 +439,11 @@ class GitHubClient:
         headers: dict[str, str] | None = None,
     ) -> Any:
         resp = self._session.get(url, params=params, headers=headers, timeout=20)
+        if resp.status_code == 401:
+            raise requests.HTTPError(
+                "GitHub API rejected GH_TOKEN (HTTP 401). Check the Actions secret for expiry, revocation or an incorrect value.",
+                response=resp,
+            )
         self._check_rate_limit(resp)
         resp.raise_for_status()
         return resp.json()

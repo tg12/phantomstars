@@ -89,7 +89,11 @@ def _build_repo_table(repo_records: list[Record], scan_date: str) -> str:
         pct = _format_percent(r.get("fakeness_ratio", 0.0))
         campaigns = r.get("campaign_count", 0)
         coverage = "complete" if r.get("event_sample_complete", True) else "capped"
-        sources = ", ".join(r.get("discovery_sources", ())) or "--"
+        discovery_sources = r.get("discovery_sources", ())
+        sources = (
+            ", ".join(discovery_sources) if isinstance(discovery_sources, (tuple, list)) else "--"
+        )
+        sources = sources or "--"
         rows.append(
             f"| {repo} | {total} | {likely} | {known_pct} | {pct} | {campaigns} |"
             f" {coverage} | {sources} |"

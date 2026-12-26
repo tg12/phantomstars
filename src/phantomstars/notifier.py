@@ -78,9 +78,7 @@ def _campaign_table(suspects: list[SuspicionScore]) -> str:
 def _issue_body(report: RepoReport, suspects: list[SuspicionScore]) -> str:
     pct = f"{report.fakeness_ratio * 100:.1f}%"
     scan_window = _scan_window_label(report)
-    known_fake = (
-        f"{report.known_likely_fake} ({report.known_likely_fake_ratio * 100:.1f}%)"
-    )
+    known_fake = f"{report.known_likely_fake} ({report.known_likely_fake_ratio * 100:.1f}%)"
     return f"""\
 > **This issue is filed for information only.**
 > It is an automated observation, not an accusation or complaint.
@@ -135,9 +133,7 @@ a possible fake star/fork campaign targeting this repository.
 def _comment_body(report: RepoReport, suspects: list[SuspicionScore]) -> str:
     pct = f"{report.fakeness_ratio * 100:.1f}%"
     scan_window = _scan_window_label(report)
-    known_fake = (
-        f"{report.known_likely_fake} ({report.known_likely_fake_ratio * 100:.1f}%)"
-    )
+    known_fake = f"{report.known_likely_fake} ({report.known_likely_fake_ratio * 100:.1f}%)"
     return f"""\
 ### Scan update: {report.scan_date} — for information only
 

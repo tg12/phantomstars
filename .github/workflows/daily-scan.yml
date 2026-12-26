@@ -40,11 +40,9 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
-        env:
-          FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
       - name: Check London run window
         id: schedule_gate
@@ -82,16 +80,18 @@ jobs:
 
       - name: Set up Python 3.13
         if: github.event_name != 'schedule' || steps.schedule_gate.outputs.should_run == 'true'
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.13"
-          cache: pip
-        env:
-          FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
-      - name: Install dependencies
+      - name: Set up uv
         if: github.event_name != 'schedule' || steps.schedule_gate.outputs.should_run == 'true'
-        run: pip install -e .
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.4"
+      - name: Sync locked dependencies
+        if: github.event_name != 'schedule' || steps.schedule_gate.outputs.should_run == 'true'
+        run: uv sync --locked --python 3.13
 
       - name: Validate one-off request inputs
         if: github.event_name == 'workflow_dispatch' && inputs.target_repo != ''
@@ -115,7 +115,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
           PHANTOMSTARS_TARGET_REPO: ${{ inputs.target_repo }}
           PHANTOMSTARS_REQUEST_DEPTH: ${{ inputs.request_depth }}
-        run: python -m phantomstars.main
+        run: .venv/bin/python -m phantomstars.main
 
       - name: Commit results
         if: github.event_name != 'schedule' || steps.schedule_gate.outputs.should_run == 'true'
@@ -127,9 +127,10 @@ jobs:
           cp data/repos.jsonl "${tmp_dir}/repos.jsonl"
 
           for attempt in 1 2 3; do
+            echo "Publishing scan results (attempt ${attempt}/3)"
             git fetch origin main
             git reset --hard origin/main
-            TMP_DIR="${tmp_dir}" python -c "import os; from pathlib import Path; from phantomstars.state_sync import sync_generated_state_from_scan_directory; sync_generated_state_from_scan_directory(Path(os.environ['TMP_DIR']))"
+            TMP_DIR="${tmp_dir}" .venv/bin/python -c "import os; from pathlib import Path; from phantomstars.state_sync import sync_generated_state_from_scan_directory; sync_generated_state_from_scan_directory(Path(os.environ['TMP_DIR']))"
             git add data/ README.md
             if git diff --staged --quiet; then
               echo "No state changes to commit after merge."
