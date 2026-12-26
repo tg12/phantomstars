@@ -87,3 +87,38 @@ def test_sync_generated_state_merges_ledgers_and_rebuilds_readme(tmp_path: Path)
     assert "| 2026-05-19 | 1 | 1 | 0 | 1 | 1 |" in readme_text
     assert "reddit_osinttools" in readme_text
     assert "incomplete" in readme_text
+
+
+def test_same_day_rescans_preserve_identical_rows_and_use_latest_results(tmp_path: Path) -> None:
+    from dataclasses import replace
+
+    from test_main import _score
+    from test_notifier import _report
+
+    from phantomstars.storage import append_scan
+
+    suspects = tmp_path / "suspects.jsonl"
+    reports = tmp_path / "repos.jsonl"
+    readme = tmp_path / "README.md"
+    readme.write_text(
+        "<!-- STATS:START -->\n<!-- STATS:END -->\n<!-- REPO_STATS:START -->\n<!-- REPO_STATS:END -->"
+    )
+    score = _score("bot", "owner/repo")
+    report = replace(_report(event_sample_complete=True), scan_date=score.scan_date)
+    for scan_id in ("first", "second"):
+        append_scan([score], suspects, scan_id)
+        append_scan([report], reports, scan_id)
+        if scan_id == "first":
+            append_scan([replace(score, login="stale")], suspects, scan_id)
+            append_scan([replace(report, full_name="owner/stale")], reports, scan_id)
+    sync_generated_state(
+        scan_suspects_path=suspects,
+        scan_repos_path=reports,
+        workspace_suspects_path=suspects,
+        workspace_repos_path=reports,
+        readme_path=readme,
+    )
+    assert len(suspects.read_text().splitlines()) == 3
+    assert len(reports.read_text().splitlines()) == 3
+    assert "| 2026-05-18 | 1 | 1 | 0 | 1 | 1 |" in readme.read_text()
+    assert "owner/stale" not in readme.read_text()

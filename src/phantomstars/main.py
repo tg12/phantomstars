@@ -12,6 +12,7 @@ import re
 from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
+from uuid import uuid4
 
 import requests
 
@@ -37,7 +38,7 @@ from phantomstars.models import (
 )
 from phantomstars.notifier import notify_all
 from phantomstars.reporter import update_readme
-from phantomstars.storage import append_reports, append_suspects, iter_records, load_allowlist
+from phantomstars.storage import append_scan, iter_records, load_allowlist
 
 _log = logging.getLogger(__name__)
 
@@ -302,6 +303,8 @@ def main() -> None:
     """Run the full daily or targeted phantomstars scan pipeline."""
     setup_logging()
     scan_date = datetime.now(UTC).date().isoformat()
+    scan_id = uuid4().hex
+    _log.info("Scan ID %s", scan_id)
     suspects_path = Path(SUSPECTS_FILE)
     repos_path = Path(REPOS_FILE)
     client, can_notify = _scan_client()
@@ -401,7 +404,6 @@ def main() -> None:
         sum(1 for s in suspects if s.classification == "likely_fake"),
         sum(1 for s in suspects if s.classification == "suspicious"),
     )
-    append_suspects(suspects, suspects_path)
 
     # 9. Produce per-repo intelligence
     repo_reports = _build_repo_reports(
@@ -420,7 +422,8 @@ def main() -> None:
         len(repo_reports),
         sum(1 for r in repo_reports if r.classification == "likely_fake"),
     )
-    append_reports(repo_reports, repos_path)
+    append_scan(suspects, suspects_path, scan_id)
+    append_scan(repo_reports, repos_path, scan_id)
 
     # 10. Update README dashboard
     update_readme(suspects_path, repos_path)

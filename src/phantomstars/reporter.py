@@ -36,6 +36,17 @@ def _format_percent(value: object) -> str:
     return f"{numeric * 100:.1f}%"
 
 
+def _latest_scans(
+    suspects: list[Record], reports: list[Record]
+) -> tuple[list[Record], list[Record]]:
+    """Use the last published scan for each date, including scans with zero suspects."""
+    latest = {r["scan_date"]: r.get("scan_id") for r in reports}
+    return (
+        [r for r in suspects if r.get("scan_id") == latest.get(r["scan_date"])],
+        [r for r in reports if r.get("scan_id") == latest[r["scan_date"]]],
+    )
+
+
 def _build_daily_table(records: list[Record], repo_records: list[Record]) -> str:
     counts: dict[str, int] = defaultdict(int)
     latest = {(str(r["scan_date"]), str(r["full_name"])): r for r in repo_records}
@@ -129,11 +140,12 @@ def update_readme(
 
     suspect_records = load_all(suspects_path)
     repo_records = load_all(repos_path) if repos_path is not None and repos_path.exists() else []
+    suspect_records, repo_records = _latest_scans(suspect_records, repo_records)
     daily_table = _build_daily_table(suspect_records, repo_records)
     content = _inject_block(content, README_START_MARKER, README_END_MARKER, daily_table)
 
     if repo_records:
-        scan_date = str(max(r.get("scan_date", "") for r in repo_records))
+        scan_date = max(str(r["scan_date"]) for r in repo_records)
         repo_table = _build_repo_table(repo_records, scan_date)
         content = _inject_block(content, _REPO_START_MARKER, _REPO_END_MARKER, repo_table)
 
