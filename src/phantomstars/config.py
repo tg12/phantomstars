@@ -52,7 +52,6 @@ CAMPAIGN_WINDOW_HOURS: int = 3
 # GitHub API
 GRAPHQL_BATCH_SIZE: int = 30
 LIFETIME_GRAPHQL_BATCH_SIZE: int = 50
-RATE_LIMIT_PAUSE_THRESHOLD: int = 250  # remaining requests before pausing
 
 # Storage
 DATA_DIR: str = "data"
