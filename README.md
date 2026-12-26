@@ -212,9 +212,12 @@ Campaign IDs are stable SHA-256 fingerprints of the repository and sorted member
 
 All findings are committed to [`data/suspects.jsonl`](data/suspects.jsonl) and [`data/repos.jsonl`](data/repos.jsonl), one JSON record per line, append-only. The GitHub Actions job summary (visible in the Actions UI after each run) provides a formatted per-scan report.
 
+Each scan writes a shared `scan_id` to both ledgers. The dashboard uses the latest published scan for each UTC date. Earlier runs remain in the append-only ledgers.
+
 **suspects.jsonl** — one record per flagged account per scan:
 ```json
 {
+  "scan_id": "708a6e4cd7ab49a49d3f7659e1932456",
   "login": "user98432",
   "account_age_score": 0.9,
   "profile_score": 0.8,
@@ -232,6 +235,7 @@ All findings are committed to [`data/suspects.jsonl`](data/suspects.jsonl) and [
 **repos.jsonl** — one record per targeted repo per scan:
 ```json
 {
+  "scan_id": "708a6e4cd7ab49a49d3f7659e1932456",
   "full_name": "owner/suspicious-repo",
   "total_scanned": 87,
   "likely_fake": 62,

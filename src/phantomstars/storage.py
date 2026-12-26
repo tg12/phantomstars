@@ -32,22 +32,13 @@ def load_allowlist(path: Path | None = None) -> set[str]:
     return logins
 
 
-def append_suspects(suspects: list[SuspicionScore], path: Path) -> None:
-    """Append suspect records to the JSONL ledger."""
+def append_scan(records: list[SuspicionScore] | list[RepoReport], path: Path, scan_id: str) -> None:
+    """Keep identical findings from different scans distinct during state sync."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as fh:
-        for score in suspects:
-            fh.write(json.dumps(dataclasses.asdict(score)) + "\n")
-    _log.info("Appended %d suspect records to %s", len(suspects), path)
-
-
-def append_reports(reports: list[RepoReport], path: Path) -> None:
-    """Append per-repo reports to the JSONL ledger."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8") as fh:
-        for report in reports:
-            fh.write(json.dumps(dataclasses.asdict(report)) + "\n")
-    _log.info("Appended %d repo reports to %s", len(reports), path)
+        for record in records:
+            fh.write(json.dumps({"scan_id": scan_id, **dataclasses.asdict(record)}) + "\n")
+    _log.info("Appended %d records to %s", len(records), path)
 
 
 def iter_records(path: Path) -> Iterator[dict[str, Any]]:
