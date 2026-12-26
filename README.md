@@ -111,36 +111,36 @@ The data is always probabilistic. The issue bodies say so explicitly. The goal i
 <!-- STATS:START -->
 | Date | Scanned | Likely Fake | Suspicious | Campaigns | New Fakes (24h) |
 |------|---------|-------------|------------|-----------|-----------------|
-| 2026-06-16 | 1846 | 221 | 1625 | 56 | 190 |
-| 2026-06-15 | 2274 | 418 | 1856 | 61 | 397 |
-| 2026-06-14 | 1953 | 355 | 1598 | 44 | 310 |
-| 2026-06-13 | 2012 | 301 | 1711 | 47 | 251 |
-| 2026-06-12 | 2298 | 336 | 1962 | 57 | 300 |
-| 2026-06-11 | 1957 | 385 | 1572 | 42 | 356 |
-| 2026-06-10 | 2043 | 687 | 1356 | 50 | 665 |
-| 2026-06-09 | 2199 | 690 | 1509 | 44 | 632 |
-| 2026-06-08 | 1913 | 450 | 1463 | 50 | 424 |
-| 2026-06-07 | 1797 | 658 | 1139 | 30 | 618 |
-| 2026-06-06 | 2625 | 712 | 1913 | 40 | 620 |
-| 2026-06-05 | 2403 | 673 | 1730 | 53 | 617 |
-| 2026-06-04 | 2237 | 441 | 1796 | 41 | 367 |
-| 2026-06-03 | 2331 | 488 | 1843 | 53 | 431 |
-| 2026-06-02 | 2795 | 773 | 2022 | 37 | 616 |
-| 2026-06-01 | 2490 | 533 | 1957 | 39 | 355 |
-| 2026-05-31 | 2302 | 458 | 1844 | 32 | 280 |
-| 2026-05-30 | 2576 | 530 | 2046 | 20 | 356 |
-| 2026-05-29 | 2838 | 733 | 2105 | 42 | 369 |
-| 2026-05-28 | 2748 | 694 | 2054 | 39 | 396 |
-| 2026-05-27 | 2193 | 560 | 1633 | 32 | 491 |
-| 2026-05-26 | 1930 | 236 | 1694 | 43 | 190 |
-| 2026-05-25 | 1526 | 214 | 1312 | 32 | 158 |
-| 2026-05-24 | 2170 | 358 | 1812 | 39 | 265 |
-| 2026-05-23 | 2548 | 426 | 2122 | 43 | 317 |
-| 2026-05-22 | 2318 | 340 | 1978 | 47 | 247 |
-| 2026-05-21 | 1981 | 348 | 1633 | 25 | 277 |
-| 2026-05-20 | 1613 | 268 | 1345 | 23 | 163 |
-| 2026-05-19 | 5463 | 630 | 4121 | 67 | 442 |
-| 2026-05-18 | 8838 | 670 | 7950 | 128 | 340 |
+| 2026-12-26 | 2198 | 367 | 1831 | 7021 | 367 |
+| 2026-06-16 | 1846 | 221 | 1625 | 118 | 190 |
+| 2026-06-15 | 2274 | 418 | 1856 | 131 | 397 |
+| 2026-06-14 | 1953 | 355 | 1598 | 109 | 310 |
+| 2026-06-13 | 2012 | 301 | 1711 | 115 | 251 |
+| 2026-06-12 | 2298 | 336 | 1962 | 109 | 300 |
+| 2026-06-11 | 1957 | 385 | 1572 | 109 | 356 |
+| 2026-06-10 | 2043 | 687 | 1356 | 90 | 665 |
+| 2026-06-09 | 2199 | 690 | 1509 | 102 | 632 |
+| 2026-06-08 | 1913 | 450 | 1463 | 103 | 424 |
+| 2026-06-07 | 1797 | 658 | 1139 | 85 | 618 |
+| 2026-06-06 | 2625 | 712 | 1913 | 92 | 620 |
+| 2026-06-05 | 2403 | 673 | 1730 | 115 | 617 |
+| 2026-06-04 | 2237 | 441 | 1796 | 109 | 367 |
+| 2026-06-03 | 2331 | 488 | 1843 | 128 | 431 |
+| 2026-06-02 | 2795 | 773 | 2022 | 144 | 616 |
+| 2026-06-01 | 2490 | 533 | 1957 | 130 | 355 |
+| 2026-05-31 | 2302 | 458 | 1844 | 115 | 280 |
+| 2026-05-30 | 2576 | 530 | 2046 | 111 | 356 |
+| 2026-05-29 | 2838 | 733 | 2105 | 137 | 369 |
+| 2026-05-28 | 2748 | 694 | 2054 | 116 | 396 |
+| 2026-05-27 | 2193 | 560 | 1633 | 140 | 491 |
+| 2026-05-26 | 1930 | 236 | 1694 | 119 | 190 |
+| 2026-05-25 | 1526 | 214 | 1312 | 112 | 158 |
+| 2026-05-24 | 2170 | 358 | 1812 | 124 | 265 |
+| 2026-05-23 | 2548 | 426 | 2122 | 120 | 317 |
+| 2026-05-22 | 2318 | 340 | 1978 | 104 | 247 |
+| 2026-05-21 | 1981 | 348 | 1633 | 95 | 277 |
+| 2026-05-20 | 1613 | 268 | 1345 | 85 | 163 |
+| 2026-05-19 | 5463 | 630 | 4121 | 105 | 442 |
 <!-- STATS:END -->
 
 ---
@@ -150,31 +150,31 @@ The data is always probabilistic. The issue bodies say so explicitly. The goal i
 <!-- REPO_STATS:START -->
 | Repo | Engagers | Likely Fake | Known Fake % | Fakeness % | Campaigns | Coverage | Sources |
 |------|----------|-------------|--------------|------------|-----------|----------|---------|
-| freeCodeCamp/freeCodeCamp | 264 | 26 | 0.0% | 9.8% | 1 | complete | github_trending |
-| Lolner95/use-kimi-on-cursor | 116 | 17 | 26.7% | 14.7% | 1 | complete | github_search_recent |
-| zmustafa/AzureSupportAgent | 33 | 16 | 36.4% | 48.5% | 1 | complete | github_search_recent |
-| Free-TV/IPTV | 291 | 14 | 0.3% | 4.8% | 1 | complete | github_trending |
-| Panniantong/Agent-Reach | 292 | 14 | 0.3% | 4.8% | 1 | capped | github_trending |
-| jwasham/coding-interview-university | 288 | 12 | 0.3% | 4.2% | 1 | capped | github_trending |
-| Alex-Shayo/bakkes-mod-install | 37 | 10 | 0.0% | 27.0% | 1 | complete | github_search_recent |
-| Timgt86/yt-downloader-savetube | 37 | 10 | 0.0% | 27.0% | 1 | complete | github_search_recent |
-| devassisthub/Zelda-TP-PC-Port | 35 | 9 | 0.0% | 25.7% | 1 | complete | github_search_recent |
-| imohammedyasin/steam-tools | 35 | 9 | 0.0% | 25.7% | 1 | complete | github_search_recent |
-| lol-toolkit/ltk-manager-lol | 35 | 9 | 0.0% | 25.7% | 1 | complete | github_search_recent |
-| tor-browser-download/tor-browser | 36 | 9 | 0.0% | 25.0% | 1 | complete | github_search_recent |
-| claude-code-ai-anthropic/free-claude-code-ai-desktop-app | 38 | 9 | 0.0% | 23.7% | 1 | complete | github_search_recent |
-| vitaliikapliuk/modelharness | 60 | 9 | 31.7% | 15.0% | 1 | complete | github_search_recent |
-| shiyu-coder/Kronos | 282 | 9 | 1.1% | 3.2% | 1 | complete | github_trending |
-| snanas/Forza-Horizon-Spotify-Radio | 34 | 8 | 0.0% | 23.5% | 1 | complete | github_search_recent |
-| bingook/bingo | 45 | 8 | 2.2% | 17.8% | 2 | complete | github_search_recent |
-| darricke/claude-fable-5-desktop-free | 49 | 8 | 0.0% | 16.3% | 1 | complete | github_search_recent |
-| Ponzuu84/MaaNTE | 32 | 7 | 0.0% | 21.9% | 1 | complete | github_search_recent |
-| iDesignStudioz/yellowkey-bitlocker | 33 | 7 | 0.0% | 21.2% | 1 | complete | github_search_recent |
-| chatwoot/chatwoot | 230 | 7 | 0.0% | 3.0% | 1 | complete | github_trending |
-| Open-Builders/pumpfun-bundler-pump.fun-bundler-solana-token-bundler-bot | 18 | 6 | 33.3% | 33.3% | 1 | complete | github_search_recent |
-| taisly/agent | 23 | 6 | 17.4% | 26.1% | 2 | complete | github_search_recent |
-| iptv-org/iptv | 193 | 6 | 0.0% | 3.1% | 1 | complete | github_trending |
-| itsfatduck/optimizerDuck | 293 | 6 | 0.3% | 2.0% | 1 | complete | github_trending |
+| ThornMinister31/Lossless-Scaling-Desktop | 299 | 77 | 0.0% | 25.8% | 1 | incomplete | github_search_recent |
+| RxinnotRstar/Rxinns-video-museum | 289 | 38 | 0.0% | 13.1% | 44 | incomplete | github_trending |
+| anthropics/claude-code-action | 235 | 33 | 0.0% | 14.0% | 27 | complete | github_trending |
+| nextlevelbuilder/ui-ux-pro-max-skill | 293 | 30 | 0.0% | 10.2% | 26 | incomplete | github_trending |
+| Thysrael/Horizon | 228 | 29 | 0.0% | 12.7% | 6 | complete | github_trending |
+| thesysdev/openui | 276 | 27 | 0.0% | 9.8% | 33 | incomplete | github_trending |
+| owencherry/NemesIIS-Shield | 74 | 21 | 0.0% | 28.4% | 19 | complete | github_search_recent |
+| opendatalab/MinerU | 152 | 20 | 0.0% | 13.2% | 7 | complete | github_trending |
+| sergebulaev/linkedin-skills | 292 | 20 | 0.0% | 6.8% | 29 | incomplete | github_trending |
+| IroncladSec/NemesIIS-Mitigation | 69 | 19 | 0.0% | 27.5% | 15 | complete | github_search_recent |
+| google-gemini/demolab | 297 | 18 | 0.0% | 6.1% | 19 | incomplete | github_trending |
+| google/or-tools | 279 | 17 | 0.4% | 6.1% | 20 | incomplete | github_trending |
+| kalil0321/reverse-api-engineer | 275 | 16 | 0.0% | 5.8% | 10 | incomplete | github_trending |
+| owencherry/CVE-2026-142748-Defender | 59 | 15 | 0.0% | 25.4% | 20 | complete | github_search_recent |
+| alibaba/open-code-review | 269 | 15 | 0.0% | 5.6% | 12 | complete | github_trending |
+| 0x0funky/agent-sprite-forge | 294 | 13 | 0.0% | 4.4% | 23 | incomplete | github_trending |
+| owencherry/ASPNET-CVE-2026-142748-Hardening | 45 | 11 | 0.0% | 24.4% | 17 | complete | github_search_recent |
+| Andreyh25/fabfilter-pro-g | 126 | 11 | 0.0% | 8.7% | 46 | complete | github_search_recent |
+| Jennifersoft1/toolhouse-ai | 121 | 10 | 0.0% | 8.3% | 45 | complete | github_search_recent |
+| faraia54/waves-q10-equalizer | 125 | 10 | 0.0% | 8.0% | 49 | complete | github_search_recent |
+| raymondmorales/arturia-comp-vca-65 | 134 | 10 | 0.0% | 7.5% | 43 | complete | github_search_recent |
+| Marie4403/softube-tape-echoes | 112 | 9 | 0.0% | 8.0% | 39 | complete | github_search_recent |
+| Elif-alekseev5221/cherry-audio-eight-voice | 115 | 9 | 0.0% | 7.8% | 46 | complete | github_search_recent |
+| Dhruv-alvarez/tone2-electra-x3 | 123 | 9 | 0.0% | 7.3% | 50 | complete | github_search_recent |
+| fatihdas12/gforce-oberheim-obx | 124 | 9 | 0.0% | 7.3% | 50 | complete | github_search_recent |
 <!-- REPO_STATS:END -->
 
 ---
