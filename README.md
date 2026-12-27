@@ -111,6 +111,7 @@ The data is always probabilistic. The issue bodies say so explicitly. The goal i
 <!-- STATS:START -->
 | Date | Scanned | Likely Fake | Suspicious | Campaigns | New Fakes (24h) |
 |------|---------|-------------|------------|-----------|-----------------|
+| 2026-12-27 | 1927 | 340 | 1587 | 1011 | 315 |
 | 2026-12-26 | 2114 | 371 | 1743 | 1047 | 371 |
 | 2026-06-16 | 1846 | 221 | 1625 | 118 | 190 |
 | 2026-06-15 | 2274 | 418 | 1856 | 131 | 397 |
@@ -140,7 +141,6 @@ The data is always probabilistic. The issue bodies say so explicitly. The goal i
 | 2026-05-22 | 2318 | 340 | 1978 | 104 | 248 |
 | 2026-05-21 | 1981 | 348 | 1633 | 95 | 278 |
 | 2026-05-20 | 1613 | 268 | 1345 | 85 | 163 |
-| 2026-05-19 | 2963 | 612 | 2351 | 105 | 429 |
 <!-- STATS:END -->
 
 ---
@@ -150,31 +150,31 @@ The data is always probabilistic. The issue bodies say so explicitly. The goal i
 <!-- REPO_STATS:START -->
 | Repo | Engagers | Likely Fake | Known Fake % | Fakeness % | Campaigns | Coverage | Sources |
 |------|----------|-------------|--------------|------------|-----------|----------|---------|
-| ThornMinister31/Lossless-Scaling-Desktop | 299 | 79 | 26.4% | 26.4% | 1 | incomplete | github_search_recent |
-| RxinnotRstar/Rxinns-video-museum | 289 | 38 | 13.1% | 13.1% | 3 | incomplete | github_trending |
-| Thysrael/Horizon | 271 | 35 | 11.8% | 12.9% | 2 | complete | github_trending |
-| anthropics/claude-code-action | 231 | 34 | 14.3% | 14.7% | 5 | complete | github_trending |
-| nextlevelbuilder/ui-ux-pro-max-skill | 296 | 30 | 8.8% | 10.1% | 2 | incomplete | github_trending |
-| thesysdev/openui | 281 | 29 | 10.3% | 10.3% | 3 | incomplete | github_trending |
-| owencherry/NemesIIS-Shield | 73 | 20 | 26.0% | 27.4% | 4 | complete | github_search_recent |
-| opendatalab/MinerU | 178 | 20 | 11.8% | 11.2% | 2 | complete | github_trending |
-| sergebulaev/linkedin-skills | 292 | 18 | 6.5% | 6.2% | 3 | incomplete | github_trending |
-| IroncladSec/NemesIIS-Mitigation | 66 | 17 | 25.8% | 25.8% | 6 | complete | github_search_recent |
-| google/or-tools | 276 | 17 | 6.5% | 6.2% | 5 | incomplete | github_trending |
-| google-gemini/demolab | 297 | 17 | 5.7% | 5.7% | 3 | incomplete | github_trending |
-| kalil0321/reverse-api-engineer | 272 | 16 | 5.5% | 5.9% | 2 | incomplete | github_trending |
-| alibaba/open-code-review | 274 | 16 | 5.8% | 5.8% | 3 | incomplete | github_trending |
-| owencherry/CVE-2026-142748-Defender | 58 | 14 | 24.1% | 24.1% | 7 | complete | github_search_recent |
-| 0x0funky/agent-sprite-forge | 294 | 14 | 4.4% | 4.8% | 3 | incomplete | github_trending |
-| owencherry/ASPNET-CVE-2026-142748-Hardening | 46 | 11 | 23.9% | 23.9% | 5 | complete | github_search_recent |
-| Andreyh25/fabfilter-pro-g | 131 | 11 | 8.4% | 8.4% | 7 | complete | github_search_recent |
-| Jennifersoft1/toolhouse-ai | 126 | 10 | 7.9% | 7.9% | 7 | complete | github_search_recent |
-| faraia54/waves-q10-equalizer | 128 | 10 | 7.8% | 7.8% | 7 | complete | github_search_recent |
-| ozcanjames05/waves-torque | 135 | 10 | 7.4% | 7.4% | 7 | complete | github_search_recent |
-| raymondmorales/arturia-comp-vca-65 | 140 | 10 | 7.1% | 7.1% | 7 | complete | github_search_recent |
-| Marie4403/softube-tape-echoes | 115 | 9 | 7.8% | 7.8% | 7 | complete | github_search_recent |
-| Elif-alekseev5221/cherry-audio-eight-voice | 125 | 9 | 7.2% | 7.2% | 7 | complete | github_search_recent |
-| patel-oksana-7/audio-ease-altiverb-7 | 125 | 9 | 7.2% | 7.2% | 7 | complete | github_search_recent |
+| ThornMinister31/Lossless-Scaling-Desktop | 300 | 110 | 0.0% | 36.7% | 1 | incomplete | github_search_recent |
+| openai/whisper | 206 | 30 | 0.0% | 14.6% | 4 | complete | github_trending |
+| sergebulaev/linkedin-skills | 297 | 25 | 0.0% | 8.4% | 3 | incomplete | github_trending |
+| Panniantong/Agent-Reach | 296 | 24 | 0.0% | 8.1% | 1 | incomplete | github_trending |
+| google-gemini/demolab | 296 | 24 | 0.3% | 8.1% | 4 | complete | github_trending |
+| lusor-ai/lusor | 153 | 19 | 0.0% | 12.4% | 2 | complete | github_trending |
+| Thysrael/Horizon | 85 | 17 | 0.0% | 20.0% | 1 | complete | github_trending |
+| owencherry/NemesIIS-Shield | 50 | 15 | 22.0% | 30.0% | 5 | complete | github_search_recent |
+| 0x0funky/agent-sprite-forge | 289 | 14 | 0.3% | 4.8% | 2 | incomplete | github_trending |
+| NVIDIA/warp | 255 | 13 | 0.0% | 5.1% | 4 | incomplete | github_trending |
+| owencherry/ASPNET-CVE-2026-142748-Hardening | 30 | 12 | 16.7% | 40.0% | 4 | complete | github_search_recent |
+| owencherry/CVE-2026-142748-Defender | 36 | 12 | 19.4% | 33.3% | 3 | complete | github_search_recent |
+| google/or-tools | 181 | 12 | 0.0% | 6.6% | 2 | complete | github_trending |
+| IroncladSec/NemesIIS-Mitigation | 24 | 10 | 20.8% | 41.7% | 3 | complete | github_search_recent |
+| Katherine-sanchez/soundtoys-alterboy | 92 | 7 | 7.6% | 7.6% | 6 | complete | github_search_recent |
+| GreenCoreFast/gpt-researcher | 93 | 7 | 7.5% | 7.5% | 6 | complete | github_search_recent |
+| cacheplus/waves-v-eq-3 | 94 | 7 | 7.4% | 7.4% | 6 | complete | github_search_recent |
+| FreeServerSlow445/fleet-ai | 95 | 7 | 7.4% | 7.4% | 6 | complete | github_search_recent |
+| adityazhou/arturia-phaser-bi-tron | 97 | 7 | 7.2% | 7.2% | 6 | complete | github_search_recent |
+| AnilMendes04/fabfilter-pro-r-2 | 99 | 7 | 7.1% | 7.1% | 6 | complete | github_search_recent |
+| lorisite36/soundtoys-little-alterboy | 100 | 7 | 7.0% | 7.0% | 7 | complete | github_search_recent |
+| bennettankit10/modal-labs | 105 | 7 | 6.7% | 6.7% | 6 | complete | github_search_recent |
+| cscsearching/ai-api-price-calculator | 143 | 7 | 0.0% | 4.9% | 3 | complete | github_search_recent |
+| HeyPuter/everything | 292 | 7 | 0.0% | 2.4% | 1 | incomplete | github_trending |
+| devzeroo/PacketTriage | 36 | 6 | 0.0% | 16.7% | 1 | complete | github_search_recent |
 <!-- REPO_STATS:END -->
 
 ---
