@@ -473,32 +473,23 @@ class GitHubClient:
                 else:
                     _log.warning("Could not create label '%s': %s", label.get("name"), exc)
 
-    def find_open_issue(
-        self,
-        owner_repo: str,
-        title_fragment: str,
-        labels: str | None = "fake-engagement",
-    ) -> int | None:
-        """Return the issue number of an open fake-engagement issue whose title contains
-        title_fragment, or None if no such issue exists."""
-        for page in range(1, 5):
-            params: dict[str, Any] = {
-                "state": "open",
-                "per_page": 100,
-                "page": page,
-            }
-            if labels:
-                params["labels"] = labels
+    def authenticated_login(self) -> str:
+        """Return the login that owns the token."""
+        return str(self._rest_get(f"{GITHUB_API_BASE}/user")["login"])
+
+    def has_filed_issue(self, owner_repo: str, creator: str, title_prefix: str) -> bool:
+        """Return whether creator ever opened an issue with this prefix, open or closed."""
+        page = 1
+        while True:
             items = self._rest_get(
                 f"{GITHUB_API_BASE}/repos/{owner_repo}/issues",
-                params=params,
+                params={"state": "all", "creator": creator, "per_page": 100, "page": page},
             )
-            if not isinstance(items, list) or not items:
-                break
-            for item in items:
-                if title_fragment in str(item.get("title", "")):
-                    return int(item["number"])
-        return None
+            if any(str(item.get("title", "")).startswith(title_prefix) for item in items):
+                return True
+            if len(items) < 100:
+                return False
+            page += 1
 
     def create_issue(self, owner_repo: str, title: str, body: str, labels: list[str]) -> int:
         """Create an issue and return its number."""
@@ -507,13 +498,6 @@ class GitHubClient:
             {"title": title, "body": body, "labels": labels},
         )
         return int(data["number"])
-
-    def add_comment(self, owner_repo: str, issue_number: int, body: str) -> None:
-        """Append a comment to an existing issue."""
-        self._rest_post(
-            f"{GITHUB_API_BASE}/repos/{owner_repo}/issues/{issue_number}/comments",
-            {"body": body},
-        )
 
     def _check_rate_limit(self, resp: requests.Response) -> None:
         remaining = int(resp.headers.get("X-RateLimit-Remaining", 9999))

@@ -12,6 +12,7 @@ from typing import Literal
 AnalysisMode = Literal["recent", "lifetime"]
 Classification = Literal["likely_fake", "suspicious", "clean"]
 EventKind = Literal["star", "fork"]
+DETECTION_RULE = "co_starring"  # stored so records from older rules are not mixed in
 
 
 @dataclass(frozen=True, slots=True)
@@ -79,6 +80,7 @@ class SuspicionScore:
     scan_date: str
     account_created_at: str  # ISO date YYYY-MM-DD sourced from GitHub createdAt field
     target_repos: tuple[str, ...] = ()
+    detection_rule: str = DETECTION_RULE
 
 
 @dataclass(frozen=True, slots=True)
@@ -100,3 +102,4 @@ class RepoReport:
     scan_date: str
     discovery_sources: tuple[str, ...]
     event_sample_complete: bool
+    detection_rule: str = DETECTION_RULE

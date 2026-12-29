@@ -93,7 +93,7 @@ def test_same_day_rescans_preserve_identical_rows_and_use_latest_results(tmp_pat
     from dataclasses import replace
 
     from test_main import _score
-    from test_notifier import _report
+    from test_notifier import REPORT
 
     from phantomstars.storage import append_scan
 
@@ -104,7 +104,7 @@ def test_same_day_rescans_preserve_identical_rows_and_use_latest_results(tmp_pat
         "<!-- STATS:START -->\n<!-- STATS:END -->\n<!-- REPO_STATS:START -->\n<!-- REPO_STATS:END -->"
     )
     score = _score("bot", "owner/repo")
-    report = replace(_report(event_sample_complete=True), scan_date=score.scan_date)
+    report = replace(REPORT, scan_date=score.scan_date)
     for scan_id in ("first", "second"):
         append_scan([score], suspects, scan_id)
         append_scan([report], reports, scan_id)

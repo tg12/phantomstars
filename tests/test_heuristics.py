@@ -17,9 +17,9 @@ def test_clean_profile_scores_low(clean_profile: UserProfile) -> None:
     assert result.composite < 0.45
 
 
-def test_bot_profile_scores_likely_fake(bot_profile: UserProfile) -> None:
+def test_profile_alone_is_never_likely_fake(bot_profile: UserProfile) -> None:
     result = score_user(bot_profile, SCAN_DATE, RECENT_ANALYSIS_MODE)
-    assert result.classification == "likely_fake"
+    assert result.classification == "suspicious"
     assert result.composite >= 0.75
 
 

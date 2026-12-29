@@ -12,7 +12,6 @@ from phantomstars.config import (
     AGE_BAND_HIGH,
     AGE_BAND_LOW,
     AGE_BAND_MED,
-    SCORE_LIKELY_FAKE,
     SCORE_SUSPICIOUS,
     WEIGHT_ACCOUNT_AGE,
     WEIGHT_ACTIVITY,
@@ -93,8 +92,6 @@ def _score_repo_pattern(profile: UserProfile) -> float:
 
 
 def _classify(composite: float) -> Classification:
-    if composite >= SCORE_LIKELY_FAKE:
-        return "likely_fake"
     if composite >= SCORE_SUSPICIOUS:
         return "suspicious"
     return "clean"

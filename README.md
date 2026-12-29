@@ -12,7 +12,7 @@
   A <a href="https://labs.jamessawyer.co.uk/">JS Labs</a> project &mdash;
   part of the <a href="https://labs.jamessawyer.co.uk/ai-slop-intelligence-dashboards/">AI Slop Intelligence</a> initiative.<br>
   Runs every day. Scores every suspicious account. Detects coordinated bot campaigns.<br>
-  Files issues directly on compromised repos so maintainers can act.
+  Tells maintainers once, and only when the evidence is strong.
 </p>
 
 ---
@@ -35,7 +35,7 @@ During the AI boom of 2024-2026, an industry of bot farms emerged to manufacture
 
 The pattern is identifiable. Accounts created the same week, no bio, no followers, no original repositories, starring the same 15 repos within a 2-hour window. Not one campaign, but dozens running simultaneously, every day, across thousands of accounts. The data shows repos where 185 out of 185 engagers are bots. A 100% fakeness ratio. Entire trending placements built on nothing.
 
-**phantomstars** was built because this problem is tractable. The signal-to-noise ratio in GitHub's public API is, for now, still high enough that coordinated campaigns leave clear fingerprints. This project reads those fingerprints, publishes the raw data, and notifies affected repository maintainers directly.
+**phantomstars** was built because this problem is tractable. The signal-to-noise ratio in GitHub's public API is, for now, still high enough that coordinated campaigns leave clear fingerprints. This project reads those fingerprints, publishes the raw data, and tells maintainers when the evidence is strong.
 
 This is part of the broader [AI Slop Intelligence](https://labs.jamessawyer.co.uk/ai-slop-intelligence-dashboards/) work at [JS Labs](https://labs.jamessawyer.co.uk/), ongoing research into the mechanics and measurable effects of low-quality AI-generated content flooding developer ecosystems. Fake engagement isn't a peripheral issue. It's the distribution mechanism that gets slop in front of real users.
 
@@ -51,11 +51,11 @@ This is part of the broader [AI Slop Intelligence](https://labs.jamessawyer.co.u
 4. Pulls recent engagement events (stars, forks) via the Events API (last 24 hours per repo)
 5. Fetches the full profile of every engaging account via GraphQL: **account creation date**, follower/following counts, bio, repo history
 6. Scores every account against a composite heuristics model: account age, profile completeness, repository patterns, and activity history
-7. Detects **coordinated campaigns** using timestamp clustering and union-find: clusters of suspicious accounts that engaged within a 3-hour window
+7. Detects **coordinated campaigns** by co-starring: groups of accounts that keep starring the same repositories together
 8. Applies the false-positive allowlist before ledger writes, repo-level ratios, dashboards, and notifications so every visible metric uses the same population
 9. Appends all suspects to an append-only JSONL ledger committed back to this repo
 10. Publishes a per-repo intelligence feed showing which repos are being targeted, which discovery sources found them, and whether the Events API window was complete or incomplete
-11. **Files GitHub issues directly on targeted repos** so maintainers see the campaign data in their own issue tracker
+11. Opens **at most one GitHub issue** on a repo rated `likely_fake`, and never on a repo that has appeared on GitHub Trending
 12. Writes a formatted scan report to the GitHub Actions job summary
 
 No servers. No databases. No infrastructure bill.
@@ -66,7 +66,9 @@ No servers. No databases. No infrastructure bill.
 
 ### Does it notify the targeted repo?
 
-**Yes.** When a repo's fakeness ratio exceeds 40% or a coordinated campaign is detected, phantomstars opens an issue directly on that repository. The issue contains the full suspect table, campaign membership, composite scores, and account creation dates: everything a maintainer needs to investigate and report to GitHub.
+**Only when the evidence is strong, and only once.** An issue is opened when a co-starring group makes up at least 40% of the accounts scanned on a repo. It gives totals only and names no accounts.
+
+No issue is opened on a repo that has appeared on GitHub Trending, that belongs to an excluded organisation, or that has ever had a phantomstars issue. Closing the issue is a permanent opt-out.
 
 If issues are disabled on a targeted repo, the notification is skipped silently and recorded in the scan log.
 
@@ -96,11 +98,20 @@ A campaign ID (e.g. `c-a3f9b2e1`) is a **deterministic 8-character hex fingerpri
 
 ### Does it check account creation dates?
 
-Yes. Every account's creation date is fetched from the GitHub GraphQL API (`createdAt` field) and stored in each suspect record as `account_created_at`. It's also the primary input to the account age score, the strongest single signal for fake accounts. Accounts created within 2 days of engaging score 1.0 on age alone.
+Yes. Every account's creation date is fetched from the GitHub GraphQL API (`createdAt` field) and stored in each suspect record as `account_created_at`. It feeds the account age score. A new account can be rated `suspicious`, but never `likely_fake`, on its profile alone.
 
 ### How confident is it?
 
-Individual scores carry meaningful false positive rates. A new developer with a sparse profile legitimately scores 0.75+. The tool accounts for this by requiring campaign-level evidence before filing issues; a single suspicious account is not enough. A coordinated cluster of 40+ accounts, all created the same week, all scoring 0.75+, all engaging within 90 minutes, is a different matter. That's where confidence becomes actionable.
+The rule was chosen on scans from 17 May to 5 June 2026 and tested on scans from 6 to 16 June, using only data available at each scan. The outcome was whether a repo still existed on 29 December 2026.
+
+| Held-out repos with 20 or more engagers | Previous `likely_fake` rating | Co-starring rule |
+|---|---:|---:|
+| Flagged as `likely_fake` | 67 | 117 |
+| Of those, since gone | 91% | 85% |
+| Share of all since-gone repos caught | 38% | 62% |
+| Trending repos flagged | 0 of 85 | 0 of 85 |
+
+A repo can disappear for other reasons, so this is a proxy for being fake. The signal is weaker for individual accounts than for repos, so treat account labels as leads.
 
 The data is always probabilistic. The issue bodies say so explicitly. The goal is to give maintainers the signal and the raw evidence to make their own judgement.
 
@@ -194,17 +205,21 @@ Each account receives a composite suspicion score (0.0 = clean, 1.0 = likely fak
 
 | Score | Classification |
 |-------|---------------|
-| &ge; 0.75 | `likely_fake` |
+| Any, as a member of a campaign | `likely_fake` |
 | &ge; 0.45 | `suspicious` |
 | < 0.45 | `clean` (not stored) |
 
 ### Campaign detection
 
-A **campaign** is a group of &ge; 4 suspicious accounts that all engaged with the same repo within a 3-hour window. The detector checks rolling windows separately for each repository and counts distinct accounts. The earliest qualifying window consumes its events before the next window starts. Repeated groups with identical membership count once per repository.
+A **campaign** on a repo is a group of at least 10 suspicious accounts that also share other repos. Each member must have engaged with at least 2 other repos that 10 or more of the repo's suspicious accounts also engaged with, in this scan or the previous 30 days.
 
-Campaign IDs are stable SHA-256 fingerprints of the repository and sorted member set. The same campaign detected on consecutive days will have the same ID as long as membership is unchanged.
+Repos that have appeared on GitHub Trending never count as shared evidence, because unrelated people star them together.
 
-**Why campaigns are the real signal:** Individual scores have meaningful false positive rates. A new developer with a sparse profile can score 0.80 alone. Forty accounts all scoring 0.75+, created within the same week, all starring the same repo within 90 minutes, is not a coincidence. The campaign signal is where the data becomes actionable: the difference between a suspicious data point and evidence of a coordinated operation.
+A repo is rated `likely_fake` when campaign members are at least 40% of the accounts scanned, and `suspicious` at 20%. A repo with 20 or more accounts scanned is also `suspicious` when at least 80% of them are suspects, which catches single-use accounts. That rating never opens an issue. The highest share seen on a trending repo was 57%.
+
+**Why co-starring:** a real newcomer often has an empty profile, so profile signals and bursts of activity mostly measure popularity. Newcomers don't share a starring history with each other. Accounts run by the same operator do.
+
+Records written under this rule carry `"detection_rule": "co_starring"`. Earlier records used profile scores and a 3-hour window, so their `likely_fake` labels and campaign counts are not comparable.
 
 ---
 
@@ -228,7 +243,8 @@ Each scan writes a shared `scan_id` to both ledgers. The dashboard uses the late
   "campaign_ids": {"owner/repo-a": ["c-a3f9b2e1"]},
   "scan_date": "2026-05-17",
   "account_created_at": "2026-05-15",
-  "target_repos": ["owner/repo-a", "owner/repo-b"]
+  "target_repos": ["owner/repo-a", "owner/repo-b"],
+  "detection_rule": "co_starring"
 }
 ```
 
@@ -246,10 +262,11 @@ Each scan writes a shared `scan_id` to both ledgers. The dashboard uses the late
   "allowlisted_excluded": 3,
   "fakeness_ratio": 0.713,
   "classification": "likely_fake",
-  "campaign_count": 3,
+  "campaign_count": 1,
   "discovery_sources": ["github_search_recent", "reddit_osinttools"],
   "event_sample_complete": false,
-  "scan_date": "2026-05-17"
+  "scan_date": "2026-05-17",
+  "detection_rule": "co_starring"
 }
 ```
 
@@ -363,7 +380,7 @@ phantomstars/
 │   ├── models.py                      # Frozen dataclasses
 │   ├── github_client.py               # REST + GraphQL, tenacity retries, rate-limit aware
 │   ├── heuristics.py                  # Per-user composite scoring engine
-│   ├── campaigns.py                   # Repository-scoped rolling windows
+│   ├── campaigns.py                   # Co-starring group detection
 │   ├── storage.py                     # JSONL append + query helpers
 │   ├── reporter.py                    # README dashboard injector
 │   ├── notifier.py                    # GitHub Issues notifier (files on targeted repos)
@@ -387,7 +404,9 @@ phantomstars/
 - **Coverage flag:** repos that hit the raw 300-event cap or become unavailable are marked as `incomplete` in reports and dashboards; ratios on those repos are conservative samples, not full-day counts.
 - **Search index lag:** GitHub's search index is eventually consistent. Repos created seconds before the scan boundary may be missed.
 - **Heuristic drift:** Bot operators adapt. Score weights may require periodic tuning; adjust constants in `config.py`.
-- **Individual false positives:** A new developer with a sparse profile scores 0.75+ in isolation. Campaign membership is the high-confidence signal.
+- **First-time campaigns:** A group is only visible once its accounts have hit several scanned repos, so brand-new or single-use accounts are missed.
+- **Fake stars do not identify the buyer:** Fake accounts also star unrelated projects.
+- **Deleted issues:** If a maintainer deletes the issue instead of closing it, the bot cannot see that it reported the repo before.
 - **Campaign ID drift:** If a bot farm's membership changes between scans (bots suspended, new bots added), the campaign ID changes. This reflects actual campaign evolution, not a bug.
 - **Rate limits:** 5,000 API requests/hour on an authenticated PAT. Well within limits for standard trending page sizes.
 - **Issues disabled:** Some targeted repos disable issues. Notifications for those repos are skipped silently.

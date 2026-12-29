@@ -10,7 +10,7 @@ import logging
 import os
 import re
 from collections import defaultdict
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from uuid import uuid4
 
@@ -18,9 +18,14 @@ import requests
 
 from phantomstars.campaigns import detect_campaigns
 from phantomstars.config import (
+    CAMPAIGN_HISTORY_DAYS,
     EXCLUDED_ISSUE_OWNERS,
     LIFETIME_ANALYSIS_MODE,
+    MIN_ACCOUNTS_FOR_SUSPECT_SHARE,
     RECENT_ANALYSIS_MODE,
+    REPO_LIKELY_FAKE_RATIO,
+    REPO_SUSPECT_SHARE,
+    REPO_SUSPICIOUS_RATIO,
     REPOS_FILE,
     SUSPECTS_FILE,
 )
@@ -29,6 +34,7 @@ from phantomstars.github_client import GitHubClient
 from phantomstars.heuristics import score_user
 from phantomstars.logging_config import setup_logging
 from phantomstars.models import (
+    DETECTION_RULE,
     AnalysisMode,
     Classification,
     EngagementEvent,
@@ -43,10 +49,12 @@ from phantomstars.storage import append_scan, iter_records, load_allowlist
 _log = logging.getLogger(__name__)
 
 
-def _classify_repo(fakeness_ratio: float) -> Classification:
-    if fakeness_ratio >= 0.40:
+def _classify_repo(fakeness_ratio: float, suspects: int, total: int) -> Classification:
+    if fakeness_ratio >= REPO_LIKELY_FAKE_RATIO:
         return "likely_fake"
-    if fakeness_ratio >= 0.20:
+    if fakeness_ratio >= REPO_SUSPICIOUS_RATIO:
+        return "suspicious"
+    if total >= MIN_ACCOUNTS_FOR_SUSPECT_SHARE and suspects / total >= REPO_SUSPECT_SHARE:
         return "suspicious"
     return "clean"
 
@@ -74,7 +82,7 @@ def _build_repo_reports(
         if score.classification == "clean":
             continue
         for repo in score.target_repos:
-            if score.classification == "likely_fake":
+            if repo in score.campaign_ids:
                 repo_likely[repo] += 1
             else:
                 repo_suspicious[repo] += 1
@@ -112,7 +120,7 @@ def _build_repo_reports(
                 known_likely_fake_ratio=known_likely_fake_ratio,
                 repeat_offenders=repeat_offenders,
                 allowlisted_excluded=len(allowlisted.get(repo, set())),
-                classification=_classify_repo(fakeness_ratio),
+                classification=_classify_repo(fakeness_ratio, likely + suspicious, total_engagers),
                 campaign_count=len(repo_campaigns[repo]),
                 analysis_mode=analysis_mode,
                 scan_date=scan_date,
@@ -125,16 +133,49 @@ def _build_repo_reports(
 
 
 def _load_prior_likely_fake_history(path: Path) -> dict[str, set[str]]:
-    """Return login -> prior scan dates for accounts already labeled likely_fake."""
+    """Return login -> prior scan dates for accounts the current rule labeled likely_fake."""
     history: dict[str, set[str]] = defaultdict(set)
     for record in iter_records(path):
-        if record.get("classification") != "likely_fake":
+        if (
+            record.get("classification") != "likely_fake"
+            or record.get("detection_rule") != DETECTION_RULE
+        ):
             continue
         login = str(record.get("login", "")).strip()
         scan_date = str(record.get("scan_date", "")).strip()
         if login and scan_date:
             history[login].add(scan_date)
     return dict(history)
+
+
+def _load_engagement_history(path: Path, scan_date: str) -> dict[str, set[str]]:
+    """Return login -> repositories engaged with during the campaign history window."""
+    since = (date.fromisoformat(scan_date) - timedelta(days=CAMPAIGN_HISTORY_DAYS)).isoformat()
+    history: dict[str, set[str]] = defaultdict(set)
+    for record in iter_records(path):
+        if str(record.get("scan_date", "")) >= since:
+            history[str(record.get("login", ""))].update(record.get("target_repos", ()))
+    return dict(history)
+
+
+def _load_trending_repos(path: Path) -> set[str]:
+    """Return every repository a previous scan found on GitHub Trending."""
+    return {
+        str(record["full_name"])
+        for record in iter_records(path)
+        if "github_trending" in record.get("discovery_sources", ())
+    }
+
+
+def _issueable_reports(reports: list[RepoReport], popular_repos: set[str]) -> list[RepoReport]:
+    """Keep only likely_fake repositories that are neither popular nor owned by an excluded org."""
+    return [
+        r
+        for r in reports
+        if r.classification == "likely_fake"
+        and r.full_name not in popular_repos
+        and r.full_name.split("/")[0].lower() not in EXCLUDED_ISSUE_OWNERS
+    ]
 
 
 def _read_github_token() -> str:
@@ -291,8 +332,8 @@ def _write_step_summary(
     lines += [
         "---",
         "*phantomstars performs read-only analysis of public GitHub data.*"
-        " *All findings are probabilistic. This workflow may create or update"
-        " issues on targeted repositories when detection thresholds are met.*",
+        " *All findings are probabilistic. This workflow may open one issue"
+        " on a repository rated likely_fake.*",
     ]
 
     Path(summary_path).write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -374,7 +415,15 @@ def main() -> None:
     }
 
     # 5. Detect campaigns
-    campaign_map = detect_campaigns(filtered_events, scores)
+    popular_repos = _load_trending_repos(repos_path) | {
+        repo for repo, sources in repo_discovery_sources.items() if "github_trending" in sources
+    }
+    campaign_map = detect_campaigns(
+        filtered_events,
+        scores,
+        _load_engagement_history(suspects_path, scan_date),
+        popular_repos,
+    )
     _log.info(
         "Campaign members: %d across %d campaigns",
         len(campaign_map),
@@ -391,6 +440,7 @@ def main() -> None:
     visible_scores: list[SuspicionScore] = [
         dataclasses.replace(
             score,
+            classification="likely_fake" if login in campaign_map else score.classification,
             campaign_ids=campaign_map.get(login, {}),
             target_repos=tuple(sorted(login_repos.get(login, []))),
         )
@@ -428,18 +478,11 @@ def main() -> None:
     # 10. Update README dashboard
     update_readme(suspects_path, repos_path)
 
-    # 11. Create/update GitHub Issues for targeted repos (skip big-org repos)
-    issueable_reports = [
-        r for r in repo_reports if r.full_name.split("/")[0].lower() not in EXCLUDED_ISSUE_OWNERS
-    ]
-    excluded_count = len(repo_reports) - len(issueable_reports)
-    if excluded_count:
-        _log.info(
-            "Skipping issue notifications for %d repo(s) owned by excluded organisations",
-            excluded_count,
-        )
+    # 11. File at most one issue per likely_fake repository
+    issueable_reports = _issueable_reports(repo_reports, popular_repos)
+    _log.info("%d of %d repos are eligible for an issue", len(issueable_reports), len(repo_reports))
     if can_notify and os.getenv("PHANTOMSTARS_NOTIFY") != "false":
-        notify_all(client, issueable_reports, suspects)
+        notify_all(client, issueable_reports)
 
     # 12. Write GitHub Actions step summary
     _write_step_summary(suspects, repo_reports, scan_date, analysis_mode)

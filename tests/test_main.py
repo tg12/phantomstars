@@ -11,9 +11,12 @@ import requests
 from phantomstars.config import LIFETIME_ANALYSIS_MODE, RECENT_ANALYSIS_MODE
 from phantomstars.main import (
     _build_repo_reports,
+    _classify_repo,
     _collect_repo_events,
     _filter_allowlisted_events,
+    _load_engagement_history,
     _load_prior_likely_fake_history,
+    _load_trending_repos,
     _parse_analysis_mode,
     _parse_target_repo,
     _read_github_token,
@@ -150,10 +153,11 @@ def test_load_prior_likely_fake_history_filters_non_likely_fake(tmp_path: Path) 
     ledger.write_text(
         "\n".join(
             [
-                '{"login":"bot-1","classification":"likely_fake","scan_date":"2026-05-16"}',
-                '{"login":"bot-1","classification":"likely_fake","scan_date":"2026-05-17"}',
+                '{"login":"bot-1","classification":"likely_fake","detection_rule":"co_starring","scan_date":"2026-05-16"}',
+                '{"login":"bot-1","classification":"likely_fake","detection_rule":"co_starring","scan_date":"2026-05-17"}',
+                '{"login":"old-rule","classification":"likely_fake","scan_date":"2026-05-16"}',
                 '{"login":"user-2","classification":"suspicious","scan_date":"2026-05-17"}',
-                '{"login":"bot-3","classification":"likely_fake","scan_date":"2026-05-18"}',
+                '{"login":"bot-3","classification":"likely_fake","detection_rule":"co_starring","scan_date":"2026-05-18"}',
             ]
         )
         + "\n",
@@ -272,3 +276,58 @@ def test_shared_account_does_not_transfer_campaign_to_other_repo() -> None:
         RECENT_ANALYSIS_MODE,
     )
     assert {r.full_name: r.campaign_count for r in reports} == {"x/a": 1, "x/b": 0}
+
+
+def test_account_outside_the_campaign_counts_as_suspicious_for_that_repo() -> None:
+    score = dataclasses.replace(
+        _score("shared", "x/a", campaign_id="c-1"), target_repos=("x/a", "x/b")
+    )
+    reports = _build_repo_reports(
+        [score], [_event("shared", "x/a"), _event("shared", "x/b")], SCAN_DATE, RECENT_ANALYSIS_MODE
+    )
+    assert {r.full_name: (r.likely_fake, r.suspicious) for r in reports} == {
+        "x/a": (1, 0),
+        "x/b": (0, 1),
+    }
+
+
+def test_engagement_history_keeps_only_the_last_thirty_days(tmp_path: Path) -> None:
+    ledger = tmp_path / "suspects.jsonl"
+    ledger.write_text(
+        '{"login":"a","scan_date":"2026-04-17","target_repos":["x/old"]}\n'
+        '{"login":"a","scan_date":"2026-04-18","target_repos":["x/edge"]}\n'
+        '{"login":"a","scan_date":"2026-05-17","target_repos":["x/new"]}\n'
+        '{"login":"b","scan_date":"2026-05-17"}\n',
+        encoding="utf-8",
+    )
+    history = _load_engagement_history(ledger, "2026-05-18")
+    assert history == {"a": {"x/edge", "x/new"}, "b": set()}
+
+
+def test_trending_repos_are_remembered_and_old_records_tolerated(tmp_path: Path) -> None:
+    ledger = tmp_path / "repos.jsonl"
+    ledger.write_text(
+        '{"full_name":"big/a","discovery_sources":["github_trending"]}\n'
+        '{"full_name":"x/b","discovery_sources":["github_search_recent"]}\n'
+        '{"full_name":"x/old"}\n',
+        encoding="utf-8",
+    )
+    assert _load_trending_repos(ledger) == {"big/a"}
+
+
+@pytest.mark.parametrize(
+    ("ratio", "suspects", "total", "expected"),
+    [
+        (0.40, 40, 100, "likely_fake"),
+        (0.39, 39, 100, "suspicious"),
+        (0.19, 79, 100, "clean"),
+        (0.0, 299, 300, "suspicious"),
+        (0.0, 16, 20, "suspicious"),
+        (0.0, 19, 19, "clean"),
+        (0.0, 0, 0, "clean"),
+    ],
+)
+def test_repo_classification_boundaries(
+    ratio: float, suspects: int, total: int, expected: str
+) -> None:
+    assert _classify_repo(ratio, suspects, total) == expected

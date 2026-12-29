@@ -37,8 +37,13 @@ WEIGHT_ACTIVITY: float = 0.10
 ACTIVITY_MIN_AGE_DAYS: int = 14  # accounts younger than this skip activity scoring
 
 # Classification thresholds
-SCORE_LIKELY_FAKE: float = 0.75
+# A profile alone can only make an account suspicious; likely_fake needs campaign membership.
 SCORE_SUSPICIOUS: float = 0.45
+REPO_LIKELY_FAKE_RATIO: float = 0.40
+REPO_SUSPICIOUS_RATIO: float = 0.20
+# Single-use accounts share no history, so an extreme share of suspects also marks a repo suspicious.
+REPO_SUSPECT_SHARE: float = 0.80
+MIN_ACCOUNTS_FOR_SUSPECT_SHARE: int = 20
 
 # Account age bands (days)
 AGE_BAND_HIGH: int = 7
@@ -46,8 +51,9 @@ AGE_BAND_MED: int = 30
 AGE_BAND_LOW: int = 90
 
 # Campaign detection
-MIN_CAMPAIGN_SIZE: int = 4
-CAMPAIGN_WINDOW_HOURS: int = 3
+MIN_CAMPAIGN_SIZE: int = 10  # accounts in a group, and accounts per shared repo
+MIN_SHARED_REPOS: int = 2  # other repos each member must share with the group
+CAMPAIGN_HISTORY_DAYS: int = 30
 
 # GitHub API
 GRAPHQL_BATCH_SIZE: int = 30
@@ -112,7 +118,6 @@ EXCLUDED_ISSUE_OWNERS: frozenset[str] = frozenset(
 )
 
 # Issue notifier
-MIN_FAKENESS_FOR_ISSUE: float = 0.25  # repos below this threshold are not reported as issues
 MAX_ISSUES_PER_SCAN: int = 20  # cap to prevent flooding on high-activity days
 
 # README injection markers
