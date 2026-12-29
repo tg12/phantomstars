@@ -107,6 +107,7 @@ EXCLUDED_ISSUE_OWNERS: frozenset[str] = frozenset(
         "openai",
         "anthropics",
         "huggingface",
+        "nvidia",
     }
 )
 
