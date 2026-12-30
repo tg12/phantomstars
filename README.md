@@ -122,6 +122,7 @@ The data is always probabilistic. The issue bodies say so explicitly. The goal i
 <!-- STATS:START -->
 | Date | Scanned | Likely Fake | Suspicious | Campaigns | New Fakes (24h) |
 |------|---------|-------------|------------|-----------|-----------------|
+| 2026-12-30 | 2659 | 31 | 2628 | 2 | 22 |
 | 2026-12-29 | 1848 | 444 | 1404 | 979 | 406 |
 | 2026-12-28 | 1885 | 455 | 1430 | 681 | 437 |
 | 2026-12-27 | 1927 | 340 | 1587 | 1011 | 315 |
@@ -151,7 +152,6 @@ The data is always probabilistic. The issue bodies say so explicitly. The goal i
 | 2026-05-25 | 1526 | 214 | 1312 | 112 | 158 |
 | 2026-05-24 | 2170 | 358 | 1812 | 124 | 265 |
 | 2026-05-23 | 2548 | 426 | 2122 | 120 | 317 |
-| 2026-05-22 | 2318 | 340 | 1978 | 104 | 248 |
 <!-- STATS:END -->
 
 ---
@@ -161,31 +161,31 @@ The data is always probabilistic. The issue bodies say so explicitly. The goal i
 <!-- REPO_STATS:START -->
 | Repo | Engagers | Likely Fake | Known Fake % | Fakeness % | Campaigns | Coverage | Sources |
 |------|----------|-------------|--------------|------------|-----------|----------|---------|
-| ApexAdmiralSwitch/Lossless-Scaling-Desktop | 300 | 181 | 5.3% | 60.3% | 1 | incomplete | github_search_recent |
-| 0x0funky/agent-sprite-forge | 290 | 33 | 0.3% | 11.4% | 1 | incomplete | github_trending |
-| devzeroo/PacketTriage | 130 | 27 | 0.8% | 20.8% | 5 | complete | github_search_recent |
-| Panniantong/Agent-Reach | 292 | 26 | 0.0% | 8.9% | 2 | incomplete | github_trending |
-| HeyPuter/everything | 296 | 26 | 0.0% | 8.8% | 1 | incomplete | github_trending |
-| shinyobjectz/raea | 217 | 18 | 0.0% | 8.3% | 1 | complete | github_trending |
-| kesemenov/openlit | 56 | 17 | 10.7% | 30.4% | 7 | complete | github_search_recent |
-| orlovbeatriz211/arize-phoenix | 54 | 16 | 9.3% | 29.6% | 6 | complete | github_search_recent |
-| Thysrael/Horizon | 282 | 16 | 0.0% | 5.7% | 2 | incomplete | github_trending |
-| mahmoud-rastogi/cherry-audio-memorymode | 48 | 15 | 12.5% | 31.2% | 6 | complete | github_search_recent |
-| coolriversync/mirascope | 49 | 15 | 2.0% | 30.6% | 6 | complete | github_search_recent |
-| labbig/oeksound-soothe-2 | 52 | 15 | 5.8% | 28.8% | 7 | complete | github_search_recent |
-| laual1994/singlestore-ai | 52 | 15 | 11.5% | 28.8% | 7 | complete | github_search_recent |
-| moonio23/universal-audio-la-2a-classic | 53 | 15 | 9.4% | 28.3% | 7 | complete | github_search_recent |
-| hoanganil27/u-he-repro-1 | 54 | 15 | 9.3% | 27.8% | 7 | complete | github_search_recent |
-| dev-wind49/izotope-neutron-5 | 55 | 15 | 12.7% | 27.3% | 7 | complete | github_search_recent |
-| mattpocock/skills | 295 | 15 | 0.0% | 5.1% | 1 | incomplete | github_trending |
-| Gloriagroup/prometheus-prompts | 49 | 14 | 6.1% | 28.6% | 6 | complete | github_search_recent |
-| margaretthompson1990/claude-code-skills | 53 | 14 | 9.4% | 26.4% | 7 | complete | github_search_recent |
-| kowalczyk-elizabeth/liquid-sonics-reverberate-3 | 54 | 14 | 11.1% | 25.9% | 7 | complete | github_search_recent |
-| Mehmet-team16/llm-cli-simonw | 46 | 13 | 8.7% | 28.3% | 6 | complete | github_search_recent |
-| randy-mishra/exponential-audio-r2 | 47 | 13 | 12.8% | 27.7% | 7 | complete | github_search_recent |
-| chaochavez6098/llama-factory | 49 | 13 | 10.2% | 26.5% | 6 | complete | github_search_recent |
-| gilangpereira07/cherry-audio-mg-1-plus | 50 | 13 | 8.0% | 26.0% | 7 | complete | github_search_recent |
-| Javierl7948/arturia-jup-8-v4 | 51 | 13 | 5.9% | 25.5% | 7 | complete | github_search_recent |
+| elsyegvirre/Priv-esc-auditor | 227 | 29 | 0.0% | 12.8% | 1 | complete | github_search_recent |
+| elsyegvirre/Clipboard-crypto-guard | 142 | 17 | 0.0% | 12.0% | 1 | complete | github_search_recent |
+| Shadowolattract/Lossless-Scaling-Desktop | 300 | 0 | 0.0% | 0.0% | 0 | incomplete | github_search_recent |
+| Trinkle23897/beating-neural-nets | 153 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| kevinzhow/mili-tts | 72 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| px86-dev/Encore-Lite | 8 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| Symbolia-Assurance/hybrid-cls-v2 | 16 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| alesha-pro/Tundra | 19 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| stlin256/paper-broadside | 126 | 0 | 0.0% | 0.0% | 0 | incomplete | github_search_recent |
+| s-kris/transfuse | 237 | 0 | 0.0% | 0.0% | 0 | incomplete | github_search_recent |
+| SandAI-org/MAGI-2 | 100 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| danielwh2/dormer | 4 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| context-dot-dev/blood-browser | 119 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| LayoutXML/Umber-Finch-check | 86 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| zeeekh35k/deepseek-pojia | 10 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| togg53192-cmd/jailbreaks | 274 | 0 | 0.0% | 0.0% | 0 | incomplete | github_trending |
+| cursor/plugins | 293 | 0 | 0.0% | 0.0% | 0 | incomplete | github_trending |
+| Angelydapeely56/Mystify | 74 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| constantterm/gln | 247 | 0 | 0.0% | 0.0% | 0 | incomplete | github_search_recent |
+| LiteLoaderCC/claude-risk-control-report | 46 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| joranemla/dsh-pojia | 6 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| mino-minomushi/NatuPy | 193 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| theSchizz92/Fallout4-RT | 11 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| simeronAI/marlin | 290 | 0 | 0.0% | 0.0% | 0 | incomplete | github_search_recent |
+| wellmade-play/deepseek-jailbreak-proxy | 35 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
 <!-- REPO_STATS:END -->
 
 ---
