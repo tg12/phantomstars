@@ -122,6 +122,7 @@ The data is always probabilistic. The issue bodies say so explicitly. The goal i
 <!-- STATS:START -->
 | Date | Scanned | Likely Fake | Suspicious | Campaigns | New Fakes (24h) |
 |------|---------|-------------|------------|-----------|-----------------|
+| 2026-12-31 | 2593 | 10 | 2583 | 1 | 3 |
 | 2026-12-30 | 2659 | 31 | 2628 | 2 | 22 |
 | 2026-12-29 | 1848 | 444 | 1404 | 979 | 406 |
 | 2026-12-28 | 1885 | 455 | 1430 | 681 | 437 |
@@ -151,7 +152,6 @@ The data is always probabilistic. The issue bodies say so explicitly. The goal i
 | 2026-05-26 | 1930 | 236 | 1694 | 119 | 190 |
 | 2026-05-25 | 1526 | 214 | 1312 | 112 | 158 |
 | 2026-05-24 | 2170 | 358 | 1812 | 124 | 265 |
-| 2026-05-23 | 2548 | 426 | 2122 | 120 | 317 |
 <!-- STATS:END -->
 
 ---
@@ -161,31 +161,31 @@ The data is always probabilistic. The issue bodies say so explicitly. The goal i
 <!-- REPO_STATS:START -->
 | Repo | Engagers | Likely Fake | Known Fake % | Fakeness % | Campaigns | Coverage | Sources |
 |------|----------|-------------|--------------|------------|-----------|----------|---------|
-| elsyegvirre/Priv-esc-auditor | 227 | 29 | 0.0% | 12.8% | 1 | complete | github_search_recent |
-| elsyegvirre/Clipboard-crypto-guard | 142 | 17 | 0.0% | 12.0% | 1 | complete | github_search_recent |
-| Shadowolattract/Lossless-Scaling-Desktop | 300 | 0 | 0.0% | 0.0% | 0 | incomplete | github_search_recent |
-| Trinkle23897/beating-neural-nets | 153 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| kevinzhow/mili-tts | 72 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| px86-dev/Encore-Lite | 8 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| Symbolia-Assurance/hybrid-cls-v2 | 16 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| alesha-pro/Tundra | 19 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| stlin256/paper-broadside | 126 | 0 | 0.0% | 0.0% | 0 | incomplete | github_search_recent |
-| s-kris/transfuse | 237 | 0 | 0.0% | 0.0% | 0 | incomplete | github_search_recent |
-| SandAI-org/MAGI-2 | 100 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| danielwh2/dormer | 4 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| context-dot-dev/blood-browser | 119 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| LayoutXML/Umber-Finch-check | 86 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| zeeekh35k/deepseek-pojia | 10 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| togg53192-cmd/jailbreaks | 274 | 0 | 0.0% | 0.0% | 0 | incomplete | github_trending |
-| cursor/plugins | 293 | 0 | 0.0% | 0.0% | 0 | incomplete | github_trending |
-| Angelydapeely56/Mystify | 74 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| constantterm/gln | 247 | 0 | 0.0% | 0.0% | 0 | incomplete | github_search_recent |
-| LiteLoaderCC/claude-risk-control-report | 46 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| joranemla/dsh-pojia | 6 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| mino-minomushi/NatuPy | 193 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| theSchizz92/Fallout4-RT | 11 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| simeronAI/marlin | 290 | 0 | 0.0% | 0.0% | 0 | incomplete | github_search_recent |
-| wellmade-play/deepseek-jailbreak-proxy | 35 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| Spynovastaple/Lossless-Scaling-Desktop | 300 | 10 | 0.0% | 3.3% | 1 | incomplete | github_search_recent |
+| fursonek/smooth | 228 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| Lenfaa/SayHand | 40 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| physicsdolphin/nv-uefi-unlocker | 224 | 0 | 0.0% | 0.0% | 0 | incomplete | github_trending |
+| firecrawl/firecrawl-blood | 263 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| knottyapartme/gta6-pc-port-launcher | 296 | 0 | 0.0% | 0.0% | 0 | incomplete | github_search_recent |
+| Serion89/gamedev | 13 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| kolbicz/Cyanide-terminus | 39 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| omaribrahim6/agent-comms | 39 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| Return7-T/wechat-hongbao | 37 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| kromminga15-prog/Claude-Live-Status | 47 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| PRoX2011/PRoX-AI | 13 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| alesha-pro/Tundra | 8 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| codesiddhant/3d-animator-lite | 21 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| EynaExp/reva | 2 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| skydivelight/SkydiveLight | 2 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| traefik49/rustcht | 133 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| saieno/FF6-HD2D | 35 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| OpenBMB/MiniCPM-o | 102 | 0 | 0.0% | 0.0% | 0 | complete | github_trending |
+| aigamedev916/anime-body | 24 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| SandAI-org/MAGI-2 | 62 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| Revealer-team/Terminus | 23 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| Heman10x-NGU/llama.blood | 11 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| soxoj/maigret | 15 | 0 | 0.0% | 0.0% | 0 | complete | github_trending |
+| Motionsites-AI/cinematic-scroll | 94 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
 <!-- REPO_STATS:END -->
 
 ---
