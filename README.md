@@ -122,6 +122,7 @@ The data is always probabilistic. The issue bodies say so explicitly. The goal i
 <!-- STATS:START -->
 | Date | Scanned | Likely Fake | Suspicious | Campaigns | New Fakes (24h) |
 |------|---------|-------------|------------|-----------|-----------------|
+| 2027-01-01 | 2173 | 202 | 1971 | 39 | 176 |
 | 2026-12-31 | 2593 | 10 | 2583 | 1 | 3 |
 | 2026-12-30 | 2659 | 31 | 2628 | 2 | 22 |
 | 2026-12-29 | 1848 | 444 | 1404 | 979 | 406 |
@@ -151,7 +152,6 @@ The data is always probabilistic. The issue bodies say so explicitly. The goal i
 | 2026-05-27 | 2193 | 560 | 1633 | 140 | 491 |
 | 2026-05-26 | 1930 | 236 | 1694 | 119 | 190 |
 | 2026-05-25 | 1526 | 214 | 1312 | 112 | 158 |
-| 2026-05-24 | 2170 | 358 | 1812 | 124 | 265 |
 <!-- STATS:END -->
 
 ---
@@ -161,31 +161,31 @@ The data is always probabilistic. The issue bodies say so explicitly. The goal i
 <!-- REPO_STATS:START -->
 | Repo | Engagers | Likely Fake | Known Fake % | Fakeness % | Campaigns | Coverage | Sources |
 |------|----------|-------------|--------------|------------|-----------|----------|---------|
-| Spynovastaple/Lossless-Scaling-Desktop | 300 | 10 | 0.0% | 3.3% | 1 | incomplete | github_search_recent |
-| fursonek/smooth | 228 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| Lenfaa/SayHand | 40 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| physicsdolphin/nv-uefi-unlocker | 224 | 0 | 0.0% | 0.0% | 0 | incomplete | github_trending |
-| firecrawl/firecrawl-blood | 263 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| knottyapartme/gta6-pc-port-launcher | 296 | 0 | 0.0% | 0.0% | 0 | incomplete | github_search_recent |
-| Serion89/gamedev | 13 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| kolbicz/Cyanide-terminus | 39 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| omaribrahim6/agent-comms | 39 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| Return7-T/wechat-hongbao | 37 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| kromminga15-prog/Claude-Live-Status | 47 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| PRoX2011/PRoX-AI | 13 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| alesha-pro/Tundra | 8 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| codesiddhant/3d-animator-lite | 21 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| EynaExp/reva | 2 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| skydivelight/SkydiveLight | 2 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| traefik49/rustcht | 133 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| saieno/FF6-HD2D | 35 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| OpenBMB/MiniCPM-o | 102 | 0 | 0.0% | 0.0% | 0 | complete | github_trending |
-| aigamedev916/anime-body | 24 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| SandAI-org/MAGI-2 | 62 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| Revealer-team/Terminus | 23 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| Heman10x-NGU/llama.blood | 11 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
-| soxoj/maigret | 15 | 0 | 0.0% | 0.0% | 0 | complete | github_trending |
-| Motionsites-AI/cinematic-scroll | 94 | 0 | 0.0% | 0.0% | 0 | complete | github_search_recent |
+| longwallace22/easeus-todo-backup-home-14 | 82 | 82 | 0.0% | 100.0% | 1 | complete | github_search_recent |
+| oksanarao65/softperfect-world-time-pro | 80 | 80 | 0.0% | 100.0% | 1 | complete | github_search_recent |
+| arkady-lab47/epic-games-launcher-latest | 79 | 79 | 0.0% | 100.0% | 1 | complete | github_search_recent |
+| janicearaujo/yuzu-mainline-1800 | 79 | 79 | 0.0% | 100.0% | 1 | complete | github_search_recent |
+| tomas-chauhan/xplorer2-pro-5 | 79 | 79 | 0.0% | 100.0% | 1 | complete | github_search_recent |
+| Forgeserversmall8/magix-movie-studio-2026-platinum-full | 79 | 78 | 0.0% | 98.7% | 1 | complete | github_search_recent |
+| Angelaonline9/mypaint-portable | 76 | 76 | 0.0% | 100.0% | 1 | complete | github_search_recent |
+| busragonzalez40/thunderbird-128-esr | 76 | 76 | 0.0% | 100.0% | 1 | complete | github_search_recent |
+| egorhuang61/hidata-pro-portable | 75 | 75 | 0.0% | 100.0% | 1 | complete | github_search_recent |
+| alexandernet8891/titan-ftp-server-enterprise | 75 | 75 | 0.0% | 100.0% | 1 | complete | github_search_recent |
+| k4vya-mukherjee/smcfancontrol-portable-mac | 76 | 75 | 0.0% | 98.7% | 1 | complete | github_search_recent |
+| Stonemerge/axure-rp-11-team | 74 | 74 | 0.0% | 100.0% | 1 | complete | github_search_recent |
+| cachenewcool5712/driverpack-network | 73 | 73 | 0.0% | 100.0% | 1 | complete | github_search_recent |
+| radhamedina5216/plex-media-server-pass | 73 | 73 | 0.0% | 100.0% | 1 | complete | github_search_recent |
+| Open-debug-lake-2182/driver-updater-plus | 74 | 73 | 0.0% | 98.6% | 1 | complete | github_search_recent |
+| rajivbrooks73/photorec-testdisk-portable-7-3 | 72 | 72 | 0.0% | 100.0% | 1 | complete | github_search_recent |
+| richardnet49/pcmark-10-professional-edition | 72 | 72 | 0.0% | 100.0% | 1 | complete | github_search_recent |
+| nicholasagarwal/reallusion-skingen-plugin | 72 | 72 | 0.0% | 100.0% | 1 | complete | github_search_recent |
+| jonathan-price-8/eclipse-jee-2024-12 | 71 | 71 | 0.0% | 100.0% | 1 | complete | github_search_recent |
+| Parkerjudith1991/clonebox-windows-2 | 70 | 70 | 0.0% | 100.0% | 1 | complete | github_search_recent |
+| Songalberto/simpleocr-pro | 70 | 70 | 0.0% | 100.0% | 1 | complete | github_search_recent |
+| KusumaBrenda/gilftpd-portable | 68 | 68 | 0.0% | 100.0% | 1 | complete | github_search_recent |
+| jordan-kenneth1/dbeaver-ultimate-24-full | 67 | 67 | 0.0% | 100.0% | 1 | complete | github_search_recent |
+| pstpn/bloody | 274 | 67 | 4.7% | 24.5% | 1 | incomplete | github_search_recent |
+| CherylEllis/forklift-4-mac | 65 | 65 | 0.0% | 100.0% | 1 | complete | github_search_recent |
 <!-- REPO_STATS:END -->
 
 ---
